@@ -80,7 +80,8 @@
       if (reduced) { t = 'none'; o = Math.abs(d) < .5 ? 1 : 0; }
       else if (d < 0) {
         var q = -d;
-        t = 'translate3d(0,' + (-q * 118).toFixed(2) + '%,' + (q * 60).toFixed(1) + 'px) rotateX(' + (q * 34).toFixed(2) + 'deg) rotateZ(' + (-q * 3).toFixed(2) + 'deg) scale(' + (1 - q * .06).toFixed(3) + ')';
+        // all'inizio la scheda si alza e si inclina appena, poi si ribalta e vola via
+        t = 'translate3d(0,' + (-Math.pow(q, 1.6) * 118).toFixed(2) + '%,' + (q * 60).toFixed(1) + 'px) rotateX(' + (q * 34).toFixed(2) + 'deg) rotateZ(' + (-q * 3).toFixed(2) + 'deg) scale(' + (1 - q * .06).toFixed(3) + ')';
         o = q < .65 ? 1 : Math.max(0, 1 - (q - .65) / .35);
       } else {
         t = 'translate3d(0,' + (-d * 6.5).toFixed(2) + '%,' + (-d * 150).toFixed(1) + 'px) rotateX(' + (d * 3).toFixed(2) + 'deg)';
@@ -104,7 +105,8 @@
     }
   }
 
-  /* Dalla posizione di lettura: si resta sulla famiglia mentre la si legge, e il cambio avviene nell'ultimo tratto */
+  /* Dalla posizione di lettura. La scheda reagisce da subito: mentre si legge la famiglia si inclina e si alza di
+     poco, in proporzione allo scroll (fino a 0.16); nell'ultimo 30% si ribalta e lascia il posto alla successiva. */
   function scrollTarget(v) {
     // su tablet e telefono la foto resta ferma in alto: si legge subito sotto di lei
     var vis = v.sec.querySelector('.cat-visual'), anchor = innerHeight * .42, k = 0, frac = 0;
@@ -112,7 +114,7 @@
     var tops = v.order.map(function (i) { return v.fams[i].getBoundingClientRect().top; });
     for (var j = 0; j < tops.length; j++) if (tops[j] <= anchor) k = j;
     if (k < tops.length - 1 && tops[0] <= anchor) frac = Math.max(0, Math.min(1, (anchor - tops[k]) / Math.max(1, tops[k + 1] - tops[k])));
-    return k + ease(Math.max(0, (frac - .62) / .38));
+    return k + (frac < .7 ? .16 * frac / .7 : .16 + .84 * ease((frac - .7) / .3));
   }
   var running = false;
   function tick() {
@@ -123,7 +125,8 @@
       if (r.bottom < -200 || r.top > innerHeight + 200) return;
       v.target = v.hover >= 0 && v.order.indexOf(v.hover) >= 0 ? v.order.indexOf(v.hover) : scrollTarget(v);
       var dp = v.target - v.p;
-      if (Math.abs(dp) > .001 && !reduced) { v.p += dp * .16; moving = true; } else v.p = v.target;
+      var follow = v.hover >= 0 ? .18 : .55;
+      if (Math.abs(dp) > .0015 && !reduced) { v.p += dp * follow; moving = true; } else v.p = v.target;
       render(v);
     });
     running = moving;
@@ -132,13 +135,20 @@
   function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
   function syncOrder() { views.forEach(function (v) { v.order = v.fams.filter(function (el) { return !el.hidden; }).map(function (el) { return +el.dataset.fam; }); }); }
   syncOrder();
-  addEventListener('scroll', kick, { passive: true });
+  // scorrendo, comanda lo scroll: un mouse fermo sull'elenco non fa più saltare il mazzo
+  var lastScroll = 0, mx = -1, my = -1;
+  addEventListener('scroll', function () { lastScroll = performance.now(); views.forEach(function (v) { v.hover = -1; }); kick(); }, { passive: true });
+  document.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
   addEventListener('resize', function () { setTools(); kick(); });
 
   /* Al passaggio del mouse su un nome il mazzo scorre fino alla sua foto; uscendo torna alla lettura */
   if (canHover) views.forEach(function (v) {
     v.fams.forEach(function (el) {
-      el.querySelector('.family-head').addEventListener('mouseenter', function () { v.hover = +el.dataset.fam; kick(); });
+      el.querySelector('.family-head').addEventListener('mouseenter', function (e) {
+        // solo se è il mouse a muoversi: dopo uno scroll il browser segnala un passaggio anche col puntatore fermo
+        if (performance.now() - lastScroll < 250 || (e.clientX === mx && e.clientY === my)) return;
+        v.hover = +el.dataset.fam; kick();
+      });
     });
     v.sec.querySelector('.cat-families').addEventListener('mouseleave', function () { v.hover = -1; kick(); });
   });
