@@ -60,7 +60,9 @@
       var id = line.id + '-f' + i;
       html += '<div class="family open" data-fam="' + i + '" data-text="' + esc((f.name + ' ' + f.items.join(' ')).toLowerCase()) + '">' +
         '<button class="family-head" type="button" aria-expanded="true" aria-controls="' + id + '"><span class="family-n">' + String(i + 1).padStart(2, '0') + '</span><h3>' + esc(f.name) + '</h3><span class="count">' + f.items.length + ' prodotti</span><span class="pm" aria-hidden="true"></span></button>' +
-        '<div class="family-body" id="' + id + '"><div><div class="family-inner">' +
+        '<div class="family-body" id="' + id + '"><div>' +
+        '<figure class="family-photo" aria-hidden="true"><img src="' + (f.image || line.image) + '" alt="" width="1000" height="1250" loading="lazy"></figure>' +
+        '<div class="family-inner">' +
         '<ul class="family-items">' + f.items.map(function (t) { return '<li data-item="' + esc(t) + '">' + itemHTML(t, '') + '</li>'; }).join('') + '</ul>' +
         '<div class="family-foot"><a class="family-cta" href="index.html?linea=' + line.id + '#preventivo">Richiedi un preventivo<span aria-hidden="true">→</span></a></div>' +
         '</div></div></div></div>';
@@ -129,6 +131,7 @@
   var running = false;
   function tick() {
     var moving = false;
+    if (innerWidth < 1024) { running = false; phonePhotos(); return; }
     views.forEach(function (v) {
       if (v.sec.hidden || !v.order.length) return;
       var r = v.sec.getBoundingClientRect();
@@ -142,12 +145,26 @@
     running = moving;
     if (moving) requestAnimationFrame(tick);
   }
+  /* Su tablet e telefono: ogni famiglia ha la sua foto sotto il nome; scorrendo si raddrizza e si avvicina,
+     come una scheda che arriva in primo piano, e la foto dentro scorre appena. */
+  function phonePhotos() {
+    var vh = innerHeight;
+    [].forEach.call(linesBox.querySelectorAll('.family:not([hidden]) .family-photo'), function (fig) {
+      var r = fig.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > vh + 50) return;
+      var t = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh * .75)));
+      if (reduced) t = 0;
+      fig.style.transform = 'perspective(900px) rotateX(' + (t * 16).toFixed(2) + 'deg) scale(' + (1 - Math.abs(t) * .07).toFixed(3) + ')';
+      fig.style.opacity = (1 - Math.max(0, Math.abs(t) - .55) * 1.2).toFixed(3);
+      fig.style.setProperty('--py', (t * 7).toFixed(2) + '%');
+    });
+  }
   function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
   function syncOrder() { views.forEach(function (v) { v.order = v.fams.filter(function (el) { return !el.hidden; }).map(function (el) { return +el.dataset.fam; }); }); }
   syncOrder();
   // scorrendo, comanda lo scroll: un mouse fermo sull'elenco non fa più saltare il mazzo
   var lastScroll = 0, mx = -1, my = -1;
-  addEventListener('scroll', function () { lastScroll = performance.now(); views.forEach(function (v) { v.hover = -1; }); kick(); }, { passive: true });
+  addEventListener('scroll', function () { lastScroll = performance.now(); views.forEach(function (v) { v.hover = -1; }); if (innerWidth < 1024) phonePhotos(); kick(); }, { passive: true });
   document.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
   addEventListener('resize', function () { setTools(); kick(); });
 

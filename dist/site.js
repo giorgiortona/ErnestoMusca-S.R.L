@@ -203,6 +203,49 @@
     showPanel('email');
   }
 
+  /* Il ventaglio in home: cinque carte che avanzano ogni secondo e mostrano, una dopo l'altra, tutte le foto
+     delle famiglie del catalogo. Si ferma col mouse sopra o col focus; fermo per chi riduce il movimento. */
+  var fan = $('.catalog-cta__deck');
+  if (fan && data.lines.length) {
+    var pics = [];
+    data.lines.forEach(function (l) { l.families.forEach(function (f) { if (f.image) pics.push(f.image); }); });
+    var STATES = ['is-out', 'is-left', 'is-center', 'is-right', 'is-next'];
+    var next = 0, cards = [];
+    fan.innerHTML = '';
+    STATES.forEach(function (st, i) {
+      var c = el('span', 'catalog-cta__card ' + st);
+      var img = new Image(); img.alt = ''; img.width = 1000; img.height = 1250; img.decoding = 'async';
+      img.src = pics[(i + pics.length - 1) % pics.length];
+      c.appendChild(img); fan.appendChild(c); cards.push({ el: c, s: i });
+    });
+    next = 4;
+    var preload = function (n) { var im = new Image(); im.src = pics[n % pics.length]; };
+    preload(next + 1);
+    var paused = false, timer = 0;
+    var step = function () {
+      if (paused || document.hidden) return;
+      cards.forEach(function (c) {
+        if (c.s === 0) {
+          // la carta uscita a sinistra torna in fondo al mazzo, senza animazione, con la foto successiva
+          c.s = 4; c.el.classList.add('is-jump');
+          next = (next + 1) % pics.length;
+          c.el.firstChild.src = pics[next];
+          c.el.className = 'catalog-cta__card is-jump ' + STATES[4];
+          void c.el.offsetWidth; c.el.classList.remove('is-jump');
+          preload(next + 1);
+        } else {
+          c.s -= 1;
+          c.el.className = 'catalog-cta__card ' + STATES[c.s];
+        }
+      });
+    };
+    if (!reduced) timer = setInterval(step, 1000);
+    fan.addEventListener('mouseenter', function () { paused = true; });
+    fan.addEventListener('mouseleave', function () { paused = false; });
+    fan.addEventListener('focus', function () { paused = true; });
+    fan.addEventListener('blur', function () { paused = false; });
+  }
+
   /* Menu burger: si apre a tutto schermo; al passaggio o al tocco di una voce cambia la frase a lato */
   var burger = $('.em-burger'), emMenu = $('#em-menu');
   if (burger && emMenu) {
