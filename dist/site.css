@@ -517,3 +517,13 @@ html { scrollbar-gutter: stable; }
 @keyframes cat-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(-5px); } }
 @media (prefers-reduced-motion: reduce) { .cat-filters-wrap.has-more .cat-filters-more { animation: none; } }
 @media (max-width: 1023px) { .cat-filters-wrap { flex: none; width: 100%; } }
+
+/* su pc la ricerca sta sopra, su una riga sua: sotto le sei linee entrano tutte, senza freccia */
+@media (min-width: 1024px) {
+  .cat-tools-inner { flex-wrap: wrap; row-gap: var(--s-3); }
+  .cat-search { order: -1; flex: 0 0 100%; max-width: 420px; }
+  .cat-filters-wrap { flex: 1 1 100%; }
+  .cat-filters-wrap .cat-filters { padding-right: 0; flex-wrap: wrap; overflow: visible; }
+  .cat-filters-wrap::after, .cat-filters-more { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .cat-filters { gap: 6px; } .cat-filter { padding: 0 12px; font-size: 14px; gap: 6px; } }
