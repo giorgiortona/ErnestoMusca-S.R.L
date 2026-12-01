@@ -1,6 +1,7 @@
 /* Ernesto Musca — lo script del sito. Menu, hover, validazione del modulo e momenti sono di assets/system.js. */
 (function () {
   'use strict';
+  var root = document.documentElement;
   var data = window.EM || { lines: [], brands: [] };
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
@@ -200,6 +201,42 @@
       });
     });
     showPanel('email');
+  }
+
+  /* Menu burger: si apre a tutto schermo; al passaggio o al tocco di una voce cambia la frase a lato */
+  var burger = $('.em-burger'), emMenu = $('#em-menu');
+  if (burger && emMenu) {
+    var desc = $('.em-menu__desc', emMenu), base = desc.textContent, swapT = 0;
+    var setDesc = function (t) {
+      if (desc.textContent === t) return;
+      clearTimeout(swapT); desc.classList.add('is-swapping');
+      swapT = setTimeout(function () { desc.textContent = t; desc.classList.remove('is-swapping'); }, reduced ? 0 : 180);
+    };
+    var openMenu = function (open) {
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Chiudi il menu' : 'Apri il menu');
+      $('.em-burger__label', burger).textContent = open ? 'Chiudi' : 'Menu';
+      root.classList.toggle('em-menu-open', open);
+      if (open) {
+        emMenu.hidden = false;
+        void emMenu.offsetWidth; // il menu appare prima di animarsi, senza dipendere dal prossimo fotogramma
+        emMenu.classList.add('is-open');
+        setTimeout(function () { var f = $('.em-link', emMenu); if (f) f.focus({ preventScroll: true }); }, reduced ? 0 : 350);
+      } else {
+        emMenu.classList.remove('is-open');
+        setTimeout(function () { if (!emMenu.classList.contains('is-open')) emMenu.hidden = true; }, reduced ? 0 : 700);
+      }
+    };
+    burger.addEventListener('click', function () { openMenu(burger.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { openMenu(false); burger.focus(); } });
+    $$('.em-link', emMenu).forEach(function (a) {
+      var show = function () { $$('.em-link', emMenu).forEach(function (x) { x.classList.toggle('is-on', x === a); }); setDesc(a.dataset.desc); };
+      a.addEventListener('mouseenter', show);
+      a.addEventListener('focus', show);
+      a.addEventListener('touchstart', show, { passive: true });
+      a.addEventListener('click', function () { openMenu(false); });
+    });
+    $('.em-menu__links', emMenu).addEventListener('mouseleave', function () { $$('.em-link', emMenu).forEach(function (x) { x.classList.remove('is-on'); }); setDesc(base); });
   }
 
   /* Pagine legali: nell'indice resta segnata la sezione che si sta leggendo */

@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
 <link rel="stylesheet" href="assets/dimana-chip.css">
-<link rel="stylesheet" href="site.css?v=57">
+<link rel="stylesheet" href="site.css?v=63">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -39,47 +39,34 @@
      type: Instrument Serif / Hanken Grotesk, serviti dal sito
      moments: word-highlight (#metodo), picture-develops (#azienda) -->
 
-<header class="nav nav--centre nav--tone">
+<header class="nav nav--tone em-nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Vai al contenuto</a>
     <a class="nav__logo" href="#top"><img src="assets/mark.svg" alt="" width="34" height="35">Ernesto Musca</a>
-    <nav class="nav__links" aria-label="Principale">
-      <div class="nav__item">
-        <a class="nav__link" href="#linee">Linee <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-3">
-              <p class="t-label">Pulizia e igiene</p>
-              <a href="catalogo.html#detergenza">Detergenza professionale<span>Lavastoviglie, pavimenti, bagno</span></a>
-              <a href="catalogo.html#carta">Carta e tovagliato<span>Bobine, asciugamani, tovaglioli</span></a>
-              <a href="catalogo.html#attrezzature">Attrezzature e dispenser<span>Panni, scope, mop</span></a>
-            </div>
-            <div class="menu-col span-3">
-              <p class="t-label">Servizio e asporto</p>
-              <a href="catalogo.html#monouso">Monouso per bar e tavola<span>Bicchieri, piatti, posate bio</span></a>
-              <a href="catalogo.html#food">Asporto e contenitori<span>Box, alluminio, vaschette</span></a>
-              <a href="catalogo.html#imballaggi">Imballaggi, sacchi e pellicole<span>Scatole, sacchetti, sottovuoto</span></a>
-            </div>
-            <a class="menu-card span-3 start-10" href="catalogo.html">
-              <div class="panel"><img class="frame__img" src="assets/06_imballaggi.webp" alt="Scatole in cartone, film estensibile e nastro adesivo" data-source="client" data-subject="imballaggi"></div>
-              <span class="t-card">Il catalogo completo</span>
-              <span class="t-small muted">Sei linee, famiglia per famiglia</span>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="catalogo.html">Catalogo</a></div>
-      <div class="nav__item"><a class="nav__link" href="#marchi">Marchi</a></div>
-      <div class="nav__item"><a class="nav__link" href="#azienda">Azienda</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="#preventivo">Richiedi un preventivo</a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
+    <div class="nav__actions"><a class="btn btn--primary" href="index.html#preventivo">Richiedi un preventivo</a></div>
+    <button class="em-burger" type="button" aria-expanded="false" aria-controls="em-menu" aria-label="Apri il menu"><span class="em-burger__label">Menu</span><span class="em-burger__lines" aria-hidden="true"><i></i><i></i></span></button>
   </div>
 </header>
+
+<div class="em-menu" id="em-menu" hidden>
+  <div class="wrap em-menu__inner">
+    <nav class="em-menu__links" aria-label="Menu">
+      <a class="em-link" href="index.html" data-desc="Il punto di partenza: chi siamo, cosa forniamo, come richiedere un preventivo." aria-current="page"><span class="em-link__n">01</span><span class="em-link__roll"><span class="em-link__a">Home</span><span class="em-link__b" aria-hidden="true">Home</span></span></a>
+      <a class="em-link" href="catalogo.html" data-desc="301 prodotti in sei linee, dalla detergenza agli imballaggi, famiglia per famiglia."><span class="em-link__n">02</span><span class="em-link__roll"><span class="em-link__a">Catalogo</span><span class="em-link__b" aria-hidden="true">Catalogo</span></span></a>
+      <a class="em-link" href="marchi.html" data-desc="I dieci produttori che distribuiamo, con le linee in cui li trovi."><span class="em-link__n">03</span><span class="em-link__roll"><span class="em-link__a">Marchi</span><span class="em-link__b" aria-hidden="true">Marchi</span></span></a>
+      <a class="em-link" href="index.html#azienda" data-desc="Un fornitore di Galatone al servizio di bar, ristoranti e hotel."><span class="em-link__n">04</span><span class="em-link__roll"><span class="em-link__a">Azienda</span><span class="em-link__b" aria-hidden="true">Azienda</span></span></a>
+      <a class="em-link" href="index.html#preventivo" data-desc="Scrivici cosa ti serve: rispondiamo con disponibilità, formati e prezzi."><span class="em-link__n">05</span><span class="em-link__roll"><span class="em-link__a">Preventivo</span><span class="em-link__b" aria-hidden="true">Preventivo</span></span></a>
+    </nav>
+    <aside class="em-menu__side">
+      <p class="em-menu__desc" aria-live="polite">301 prodotti in sei linee, dalla detergenza agli imballaggi, famiglia per famiglia.</p>
+      <div class="em-menu__contacts">
+        <a href="tel:+393246029841">324 602 9841</a>
+        <a href="mailto:info@ernestomusca.com">info@ernestomusca.com</a>
+        <span>Galatone (LE)</span>
+      </div>
+    </aside>
+  </div>
+</div>
 
 <main id="top">
 
@@ -106,14 +93,21 @@
     </div>
   </section>
 
-  <!-- LINEE: le card scorrono in orizzontale mentre la pagina scende (su telefono si scorrono col dito) -->
-  <section class="lines" id="linee" aria-labelledby="linee-h">
-    <div class="lines-sticky">
-      <div class="lines-head wrap">
-        <h2 id="linee-h">Sei linee di prodotto</h2>
-        <div class="lines-progress" aria-hidden="true"><span class="lines-count"><b>01</b> / 06</span><span class="lines-bar"><i></i></span></div>
+  <!-- CATALOGO: il rimando al catalogo completo -->
+  <section class="section catalog-cta" id="linee" aria-labelledby="linee-h">
+    <div class="wrap">
+      <div class="catalog-cta__grid">
+        <div class="catalog-cta__copy">
+          <h2 id="linee-h">Il catalogo di Ernesto Musca</h2>
+          <p class="t-lead">301 prodotti in sei linee, dalla detergenza professionale agli imballaggi. Sfogliali famiglia per famiglia, con foto e formati, e chiedi un preventivo su quello che ti serve.</p>
+          <a class="btn btn--primary" href="catalogo.html">Sfoglia il catalogo</a>
+        </div>
+        <a class="catalog-cta__deck" href="catalogo.html" aria-label="Apri il catalogo">
+          <span class="catalog-cta__card"><img src="assets/famiglie/imballaggi-1.webp" alt="" width="1000" height="1250" loading="lazy"></span>
+          <span class="catalog-cta__card"><img src="assets/famiglie/carta-1.webp" alt="" width="1000" height="1250" loading="lazy"></span>
+          <span class="catalog-cta__card"><img src="assets/famiglie/detergenza-4.webp" alt="" width="1000" height="1250" loading="lazy"></span>
+        </a>
       </div>
-      <div class="lines-track" id="lines-track"></div>
     </div>
   </section>
 
@@ -228,12 +222,12 @@
   <a class="btn btn--primary" href="#preventivo">Richiedi un preventivo</a>
 </nav>
 
-<script src="data.js?v=57" defer></script>
-<script src="site.js?v=57" defer></script>
+<script src="data.js?v=63" defer></script>
+<script src="site.js?v=63" defer></script>
 <script src="assets/dimana-chip.js" defer></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="hero3d.js?v=57"></script>
+<script type="module" src="hero3d.js?v=63"></script>
 </body>
 </html>

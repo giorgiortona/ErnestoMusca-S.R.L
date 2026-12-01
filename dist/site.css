@@ -396,3 +396,69 @@ h2, .t-h2 { font-family: var(--font-display); font-weight: var(--display-weight)
 /* menu "Linee": le foto delle linee una sopra l'altra, si vede quella della linea indicata */
 .menu-card .panel > .frame__img { opacity: 0; transition: opacity .35s var(--em-ease), transform .6s var(--em-ease); transform: scale(1.04); }
 .menu-card .panel > .frame__img.is-on { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------ menu burger
+   La barra tiene logo, preventivo e burger; il menu si apre a tutto schermo. Passando o toccando una voce la
+   parola scorre via e torna in corsivo rosso, e a lato cambia la frase che dice cosa c'è in quella pagina. */
+.em-nav .nav__bar { display: flex; align-items: center; gap: var(--s-4); }
+.em-nav .nav__logo { margin-right: auto; }
+.em-burger { display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 6px 0 14px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: none; color: #fff; font: 500 15px/1 var(--font-text); cursor: pointer; transition: border-color .3s, background-color .3s; }
+.em-burger:hover { border-color: rgba(255, 255, 255, .5); }
+.em-burger__lines { position: relative; width: 32px; height: 32px; border-radius: 50%; background: #fff; }
+.em-burger__lines i { position: absolute; left: 9px; right: 9px; height: 1.6px; background: #15120f; border-radius: 2px; transition: transform .45s var(--em-ease), top .45s var(--em-ease); }
+.em-burger__lines i:first-child { top: 12.5px; }
+.em-burger__lines i:last-child { top: 18px; }
+.em-burger[aria-expanded="true"] .em-burger__lines i:first-child { top: 15.2px; transform: rotate(45deg); }
+.em-burger[aria-expanded="true"] .em-burger__lines i:last-child { top: 15.2px; transform: rotate(-45deg); }
+@media (max-width: 639px) { .em-burger__label { display: none; } .em-burger { padding: 0 6px; border: 0; } .em-nav .nav__actions { display: none; } }
+
+.em-menu { position: fixed; inset: var(--nav) 0 0 0; z-index: 9; background: #15120f; color: #f5f3ef; overflow-y: auto; overscroll-behavior: contain;
+  clip-path: inset(0 0 100% 0); transition: clip-path .7s cubic-bezier(.77, 0, .18, 1); }
+.em-menu.is-open { clip-path: inset(0 0 0 0); }
+.em-menu[hidden] { display: none; }
+.em-menu__inner { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: end; min-height: calc(100% - 1px); padding-block: clamp(40px, 7vh, 88px); }
+.em-menu__links { display: flex; flex-direction: column; }
+.em-link { display: flex; align-items: baseline; gap: clamp(14px, 2vw, 28px); padding: clamp(6px, 1.2vh, 12px) 0; border-bottom: 1px solid rgba(245, 243, 239, .12); color: #f5f3ef;
+  opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .7s var(--em-ease), color .3s; }
+.em-menu.is-open .em-link { opacity: 1; transform: none; }
+.em-menu.is-open .em-link:nth-child(1) { transition-delay: .15s; }
+.em-menu.is-open .em-link:nth-child(2) { transition-delay: .2s; }
+.em-menu.is-open .em-link:nth-child(3) { transition-delay: .25s; }
+.em-menu.is-open .em-link:nth-child(4) { transition-delay: .3s; }
+.em-menu.is-open .em-link:nth-child(5) { transition-delay: .35s; }
+.em-link__n { font: 400 clamp(16px, 1.4vw, 20px)/1 "Instrument Serif", Georgia, serif; color: #a2978a; min-width: 2ch; transition: color .3s; }
+.em-link__roll { position: relative; display: block; overflow: hidden; font: 500 clamp(44px, 7.2vw, 108px)/1.02 var(--font-display); letter-spacing: -.05em; padding-bottom: .04em; }
+.em-link__a, .em-link__b { display: block; transition: transform .6s var(--em-ease); }
+.em-link__b { position: absolute; left: 0; top: 0; transform: translateY(105%); font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.02em; color: #e5452f; }
+.em-link:is(:hover, :focus-visible, .is-on) .em-link__a { transform: translateY(-105%); }
+.em-link:is(:hover, :focus-visible, .is-on) .em-link__b { transform: none; }
+.em-link:is(:hover, :focus-visible, .is-on) .em-link__n { color: #e5452f; }
+.em-link[aria-current="page"] .em-link__n { color: #e5452f; }
+.em-menu__side { display: grid; gap: clamp(28px, 5vh, 56px); padding-bottom: 12px; }
+.em-menu__desc { font: 500 clamp(20px, 1.8vw, 28px)/1.3 var(--font-display); letter-spacing: -.02em; max-width: 26ch; min-height: 3.9em; transition: opacity .25s, transform .35s var(--em-ease); }
+.em-menu__desc.is-swapping { opacity: 0; transform: translateY(8px); }
+.em-menu__contacts { display: grid; gap: 8px; font-size: 16px; color: #a2978a; }
+.em-menu__contacts a { color: #f5f3ef; width: fit-content; min-height: 32px; display: inline-flex; align-items: center; }
+.em-menu__contacts a:hover { color: #e5452f; }
+html.em-menu-open { overflow: hidden; }
+@media (max-width: 860px) { .em-menu__inner { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: space-between; } .em-menu__desc { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .em-menu, .em-link, .em-link__a, .em-link__b { transition: none; } }
+
+/* il rimando al catalogo in home */
+.catalog-cta { background: var(--p-surface); }
+.catalog-cta__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 120px); align-items: center; }
+.catalog-cta__copy h2 { font-size: clamp(40px, 5.6vw, 88px); max-width: 13ch; }
+.catalog-cta__copy .t-lead { color: var(--muted); max-width: 44ch; margin: var(--s-6) 0 var(--s-7); }
+.catalog-cta__deck { position: relative; display: block; aspect-ratio: 5 / 4; perspective: 1200px; }
+.catalog-cta__card { position: absolute; top: 6%; bottom: 6%; width: 46%; left: 27%; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(21, 18, 15, .5); transition: transform .7s var(--em-ease); }
+.catalog-cta__card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.catalog-cta__card:nth-child(1) { transform: translateX(-46%) rotate(-7deg) scale(.9); }
+.catalog-cta__card:nth-child(2) { transform: translateX(46%) rotate(7deg) scale(.9); }
+.catalog-cta__card:nth-child(3) { transform: translateY(-2%); }
+.catalog-cta__deck:hover .catalog-cta__card:nth-child(1) { transform: translateX(-58%) rotate(-10deg) scale(.9); }
+.catalog-cta__deck:hover .catalog-cta__card:nth-child(2) { transform: translateX(58%) rotate(10deg) scale(.9); }
+.catalog-cta__deck:hover .catalog-cta__card:nth-child(3) { transform: translateY(-5%) scale(1.03); }
+@media (max-width: 1023px) { .catalog-cta__grid { grid-template-columns: minmax(0, 1fr); } .catalog-cta__deck { max-width: 520px; width: 100%; margin-inline: auto; } }
+
+/* la barra di scorrimento tiene sempre il suo spazio: aprendo il menu la pagina non si sposta */
+html { scrollbar-gutter: stable; }
