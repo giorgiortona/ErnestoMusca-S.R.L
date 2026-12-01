@@ -542,3 +542,11 @@ html { scrollbar-gutter: stable; }
 html.em-menu-open .em-nav .nav__actions { opacity: 0; visibility: hidden; }
 @media (max-width: 860px) { .em-menu__foot { display: none; } }
 @media (prefers-reduced-motion: reduce) { .em-menu__foot { transition: none; } }
+/* su pc: la ricerca più vicina al titolo, un po' staccata dalle categorie, e le categorie a tutta riga */
+@media (min-width: 1024px) {
+  .page-head:has(+ .cat-tools) { margin-bottom: var(--s-5); }
+  .cat-tools-inner { row-gap: var(--s-5); }
+  .cat-filters-wrap .cat-filters { flex-wrap: nowrap; }
+  .cat-filters-wrap .cat-filter { flex: 1 1 auto; justify-content: center; }
+}
+@media (min-width: 1024px) { .cat-search { max-width: none; } }
