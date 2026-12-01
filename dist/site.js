@@ -307,6 +307,17 @@
       picsBox.appendChild(im); picFor[a.getAttribute('href')] = im;
     });
     $('.em-menu__side', emMenu).insertBefore(picsBox, desc);
+    // su pc, sotto le voci: il logo e i due modi di chiedere un preventivo (il bottone in alto si nasconde a menu aperto)
+    var navLinks = $('.em-menu__links', emMenu), menuMain = el('div', 'em-menu__main');
+    navLinks.parentNode.insertBefore(menuMain, navLinks); menuMain.appendChild(navLinks);
+    var menuFoot = el('div', 'em-menu__foot',
+      '<div class="em-menu__brand"><img src="assets/mark.svg" alt="" width="44" height="45"><span>Ernesto Musca</span></div>' +
+      '<div class="em-menu__ctas">' +
+        '<a class="btn btn--primary" href="index.html#preventivo">Richiedi un preventivo</a>' +
+        '<a class="btn btn-wa" href="https://wa.me/393246029841?text=Buongiorno%20Filippo%2C%20vorrei%20un%20preventivo%20per%20" target="_blank" rel="noopener"><span class="wa-dot" aria-hidden="true"></span>Preventivo su WhatsApp</a>' +
+      '</div>');
+    menuMain.appendChild(menuFoot);
+    menuFoot.addEventListener('click', function (e) { if (e.target.closest('a') && burger.getAttribute('aria-expanded') === 'true') burger.click(); });
     var curLink = $('.em-link[aria-current]', emMenu) || $('.em-link', emMenu);
     var showPic = function (a) { var on = picFor[a.getAttribute('href')]; picsBox.classList.toggle('is-empty', !on); $$('img', picsBox).forEach(function (im) { im.classList.toggle('is-on', im === on); }); };
     showPic(curLink);

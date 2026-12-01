@@ -527,3 +527,18 @@ html { scrollbar-gutter: stable; }
   .cat-filters-wrap::after, .cat-filters-more { display: none; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { .cat-filters { gap: 6px; } .cat-filter { padding: 0 12px; font-size: 14px; gap: 6px; } }
+
+/* menu su pc: sotto le voci il logo e i due bottoni del preventivo; quello in alto sparisce a menu aperto */
+.em-menu__main { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(20px, 4vh, 48px); min-height: 0; }
+.em-menu__foot { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; padding-top: clamp(16px, 3vh, 28px); border-top: 1px solid rgba(245, 243, 239, .12);
+  opacity: 0; transform: translateY(16px); transition: opacity .5s, transform .7s var(--em-ease); }
+.em-menu.is-open .em-menu__foot { opacity: 1; transform: none; transition-delay: .42s; }
+.em-menu__brand { display: flex; align-items: center; gap: 12px; font: 500 clamp(22px, 1.9vw, 28px)/1 var(--font-display); letter-spacing: -.03em; color: #f5f3ef; }
+.em-menu__brand img { width: 1.5em; height: auto; }
+.em-menu__ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.em-menu__ctas .btn { min-height: 48px; }
+.em-menu__ctas .wa-dot { background: #0b2a17; box-shadow: 0 0 0 4px rgba(11, 42, 23, .15); margin-right: 10px; }
+.em-nav .nav__actions { transition: opacity .3s, visibility .3s; }
+html.em-menu-open .em-nav .nav__actions { opacity: 0; visibility: hidden; }
+@media (max-width: 860px) { .em-menu__foot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .em-menu__foot { transition: none; } }
