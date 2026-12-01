@@ -250,6 +250,19 @@
   var burger = $('.em-burger'), emMenu = $('#em-menu');
   if (burger && emMenu) {
     var desc = $('.em-menu__desc', emMenu), base = desc.textContent, swapT = 0;
+    // le foto in alto a destra: una per voce, cambia con la voce indicata
+    var MENU_PICS = { 'index.html': 'assets/00_hero.webp', 'catalogo.html': 'assets/famiglie/detergenza-4.webp', 'marchi.html': 'assets/famiglie/carta-1.webp', 'index.html#azienda': 'assets/07_magazzino.webp', 'index.html#preventivo': 'assets/05_food.webp' };
+    var picsBox = el('div', 'em-menu__pics'), picFor = {};
+    picsBox.setAttribute('aria-hidden', 'true');
+    $$('.em-link', emMenu).forEach(function (a) {
+      var src = MENU_PICS[a.getAttribute('href')]; if (!src) return;
+      var im = new Image(); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = src;
+      picsBox.appendChild(im); picFor[a.getAttribute('href')] = im;
+    });
+    $('.em-menu__side', emMenu).insertBefore(picsBox, desc);
+    var curLink = $('.em-link[aria-current]', emMenu) || $('.em-link', emMenu);
+    var showPic = function (a) { var on = picFor[a.getAttribute('href')]; $$('img', picsBox).forEach(function (im) { im.classList.toggle('is-on', im === on); }); };
+    showPic(curLink);
     var setDesc = function (t) {
       if (desc.textContent === t) return;
       clearTimeout(swapT); desc.classList.add('is-swapping');
@@ -273,13 +286,13 @@
     burger.addEventListener('click', function () { openMenu(burger.getAttribute('aria-expanded') !== 'true'); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { openMenu(false); burger.focus(); } });
     $$('.em-link', emMenu).forEach(function (a) {
-      var show = function () { $$('.em-link', emMenu).forEach(function (x) { x.classList.toggle('is-on', x === a); }); setDesc(a.dataset.desc); };
+      var show = function () { $$('.em-link', emMenu).forEach(function (x) { x.classList.toggle('is-on', x === a); }); setDesc(a.dataset.desc); showPic(a); };
       a.addEventListener('mouseenter', show);
       a.addEventListener('focus', show);
       a.addEventListener('touchstart', show, { passive: true });
       a.addEventListener('click', function () { openMenu(false); });
     });
-    $('.em-menu__links', emMenu).addEventListener('mouseleave', function () { $$('.em-link', emMenu).forEach(function (x) { x.classList.remove('is-on'); }); setDesc(base); });
+    $('.em-menu__links', emMenu).addEventListener('mouseleave', function () { $$('.em-link', emMenu).forEach(function (x) { x.classList.remove('is-on'); }); setDesc(base); showPic(curLink); });
   }
 
   /* Pagine legali: nell'indice resta segnata la sezione che si sta leggendo */

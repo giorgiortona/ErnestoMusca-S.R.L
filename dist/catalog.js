@@ -38,6 +38,30 @@
     filters.appendChild(b);
   });
 
+  /* La fila dei filtri scorre di lato: una freccia lo dice e la fa scorrere; in fondo si gira e torna all'inizio */
+  (function () {
+    var wrap = document.createElement('div'); wrap.className = 'cat-filters-wrap';
+    filters.parentNode.insertBefore(wrap, filters); wrap.appendChild(filters);
+    var more = document.createElement('button');
+    more.type = 'button'; more.className = 'cat-filters-more'; more.setAttribute('aria-label', 'Mostra altre linee');
+    more.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    wrap.appendChild(more);
+    function check() {
+      var rest = filters.scrollWidth - filters.clientWidth - filters.scrollLeft;
+      var over = filters.scrollWidth > filters.clientWidth + 4;
+      wrap.classList.toggle('has-more', over && rest > 4);
+      wrap.classList.toggle('at-end', over && rest <= 4);
+      more.setAttribute('aria-label', rest <= 4 ? 'Torna alle prime linee' : 'Mostra altre linee');
+    }
+    more.addEventListener('click', function () {
+      var atEnd = filters.scrollWidth - filters.clientWidth - filters.scrollLeft <= 4;
+      filters.scrollTo({ left: atEnd ? 0 : filters.scrollLeft + filters.clientWidth * .7, behavior: reduced ? 'auto' : 'smooth' });
+    });
+    filters.addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', check);
+    setTimeout(check, 0);
+  })();
+
   /* Una sezione per linea: la colonna con la foto e la colonna con il testo */
   var views = [];
   data.lines.forEach(function (line, li) {
