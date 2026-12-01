@@ -16,6 +16,16 @@
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  // una riga prodotto: il nome in evidenza e, sotto, formato e dettagli (il testo dopo la prima virgola)
+  function hl(t, q) {
+    var i = q ? t.toLowerCase().indexOf(q) : -1;
+    return i >= 0 ? esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)) : esc(t);
+  }
+  function itemHTML(t, q) {
+    var c = t.indexOf(', '), name = c > 0 ? t.slice(0, c) : t, spec = c > 0 ? t.slice(c + 2) : '';
+    spec = spec ? spec.charAt(0).toUpperCase() + spec.slice(1) : '';
+    return '<span class="item-name">' + hl(name, q) + '</span>' + (spec ? '<span class="item-spec">' + hl(spec, q) + '</span>' : '');
+  }
   var countItems = function (l) { return l.families.reduce(function (n, f) { return n + f.items.length; }, 0); };
   var total = data.lines.reduce(function (n, l) { return n + countItems(l); }, 0);
 
@@ -51,8 +61,8 @@
       html += '<div class="family open" data-fam="' + i + '" data-text="' + esc((f.name + ' ' + f.items.join(' ')).toLowerCase()) + '">' +
         '<button class="family-head" type="button" aria-expanded="true" aria-controls="' + id + '"><span class="family-n">' + String(i + 1).padStart(2, '0') + '</span><h3>' + esc(f.name) + '</h3><span class="count">' + f.items.length + ' prodotti</span><span class="pm" aria-hidden="true"></span></button>' +
         '<div class="family-body" id="' + id + '"><div><div class="family-inner">' +
-        '<ul class="family-items">' + f.items.map(function (t) { return '<li data-item="' + esc(t) + '">' + esc(t) + '</li>'; }).join('') + '</ul>' +
-        '<div class="family-brands"><a class="family-cta" href="index.html?linea=' + line.id + '#preventivo">Richiedi un preventivo</a></div>' +
+        '<ul class="family-items">' + f.items.map(function (t) { return '<li data-item="' + esc(t) + '">' + itemHTML(t, '') + '</li>'; }).join('') + '</ul>' +
+        '<div class="family-foot"><a class="family-cta" href="index.html?linea=' + line.id + '#preventivo">Richiedi un preventivo<span aria-hidden="true">→</span></a></div>' +
         '</div></div></div></div>';
     });
     sec.innerHTML = html + '</div></div>';
@@ -185,9 +195,7 @@
         var match = !q || fam.dataset.text.indexOf(q) >= 0;
         fam.hidden = !(lineOk && match);
         fam.querySelectorAll('li').forEach(function (li) {
-          var t = li.dataset.item;
-          var i = q ? t.toLowerCase().indexOf(q) : -1;
-          li.innerHTML = i >= 0 ? esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)) : esc(t);
+          li.innerHTML = itemHTML(li.dataset.item, q);
         });
         if (q && match) { fam.classList.add('open'); fam.querySelector('.family-head').setAttribute('aria-expanded', 'true'); }
         if (!fam.hidden) shown++;
