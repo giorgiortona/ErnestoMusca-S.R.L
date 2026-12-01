@@ -314,7 +314,7 @@
       '<div class="em-menu__brand"><img src="assets/mark.svg" alt="" width="44" height="45"><span>Ernesto Musca</span></div>' +
       '<div class="em-menu__ctas">' +
         '<a class="btn btn--primary" href="index.html#preventivo">Richiedi un preventivo</a>' +
-        '<a class="btn btn-wa" href="https://wa.me/393246029841?text=Buongiorno%20Filippo%2C%20vorrei%20un%20preventivo%20per%20" target="_blank" rel="noopener"><span class="wa-dot" aria-hidden="true"></span>Preventivo su WhatsApp</a>' +
+        '<a class="btn btn-wa" href="https://wa.me/393246029841?text=Buongiorno%20Filippo%2C%20vorrei%20un%20preventivo%20per%20" target="_blank" rel="noopener">Preventivo su WhatsApp</a>' +
       '</div>');
     menuMain.appendChild(menuFoot);
     menuFoot.addEventListener('click', function (e) { if (e.target.closest('a') && burger.getAttribute('aria-expanded') === 'true') burger.click(); });
