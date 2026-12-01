@@ -549,4 +549,3 @@ html.em-menu-open .em-nav .nav__actions { opacity: 0; visibility: hidden; }
   .cat-filters-wrap .cat-filters { flex-wrap: nowrap; }
   .cat-filters-wrap .cat-filter { flex: 1 1 auto; justify-content: center; }
 }
-@media (min-width: 1024px) { .cat-search { max-width: none; } }
