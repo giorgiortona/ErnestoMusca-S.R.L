@@ -298,7 +298,7 @@
   if (burger && emMenu) {
     var desc = $('.em-menu__desc', emMenu), base = desc.textContent, swapT = 0;
     // le foto in alto a destra: una per voce, cambia con la voce indicata
-    var MENU_PICS = { 'index.html': 'assets/00_hero.webp', 'catalogo.html': 'assets/famiglie/detergenza-4.webp', 'marchi.html': 'assets/famiglie/carta-1.webp', 'index.html#azienda': 'assets/07_magazzino.webp', 'index.html#preventivo': 'assets/05_food.webp' };
+    var MENU_PICS = { 'index.html': 'assets/00_hero.webp', 'catalogo.html': 'assets/famiglie/detergenza-4.webp', 'marchi.html': 'assets/famiglie/carta-1.webp', 'index.html#azienda': 'assets/07_magazzino.webp' }; // Preventivo resta senza foto
     var picsBox = el('div', 'em-menu__pics'), picFor = {};
     picsBox.setAttribute('aria-hidden', 'true');
     $$('.em-link', emMenu).forEach(function (a) {
@@ -308,7 +308,7 @@
     });
     $('.em-menu__side', emMenu).insertBefore(picsBox, desc);
     var curLink = $('.em-link[aria-current]', emMenu) || $('.em-link', emMenu);
-    var showPic = function (a) { var on = picFor[a.getAttribute('href')]; $$('img', picsBox).forEach(function (im) { im.classList.toggle('is-on', im === on); }); };
+    var showPic = function (a) { var on = picFor[a.getAttribute('href')]; picsBox.classList.toggle('is-empty', !on); $$('img', picsBox).forEach(function (im) { im.classList.toggle('is-on', im === on); }); };
     showPic(curLink);
     var setDesc = function (t) {
       if (desc.textContent === t) return;

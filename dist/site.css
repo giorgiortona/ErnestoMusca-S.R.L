@@ -455,6 +455,8 @@ html.has-intro body::after { display: none; }
 .em-menu__pics { position: relative; min-height: 120px; border-radius: 18px; overflow: hidden; background: #221e1b; }
 .em-menu__pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .55s ease, transform 1.2s var(--em-ease); }
 .em-menu__pics img.is-on { opacity: 1; transform: none; }
+.em-menu__pics { transition: background-color .45s ease; }
+.em-menu__pics.is-empty { background-color: transparent; }
 .em-menu__desc { font: 500 clamp(18px, min(1.6vw, 3vh), 26px)/1.3 var(--font-display); letter-spacing: -.02em; max-width: 26ch; min-height: 3.9em; transition: opacity .25s, transform .35s var(--em-ease); }
 .em-menu__desc.is-swapping { opacity: 0; transform: translateY(8px); }
 .em-menu__contacts { display: grid; gap: 8px; font-size: 16px; color: #a2978a; }
