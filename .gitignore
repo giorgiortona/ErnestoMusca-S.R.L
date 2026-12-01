@@ -2,3 +2,4 @@
 node_modules/
 .openai/*
 !.openai/hosting.json
+.taste-skill/

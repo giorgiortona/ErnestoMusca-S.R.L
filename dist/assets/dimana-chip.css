@@ -1,0 +1,56 @@
+/* Dimana · chip firma per il footer. Autonomo: nessuna dipendenza dal sito.
+   Personalizzazione (opzionale) con variabili sul footer o su :root:
+     --dm-bg           colore di fondo del chip (metti lo stesso del footer)  [#121615]
+     --dm-accent       blu Dimana                                             [#4f6ef7]
+     --dm-text         colore dei testi "Sito creato da" / "Clicca qui"        [#93a398]
+     --dm-text-hover   colore dei testi al passaggio del mouse                 [#66bf99]
+   Il file dimana-logo.png deve stare NELLA STESSA CARTELLA di questo CSS. */
+
+.footer-credit{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+.footer-credit-label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dm-text,#93a398);text-decoration:none;transition:color .3s}
+.footer-credit-cta{font-size:12px;color:var(--dm-text,#93a398);text-decoration:none;transition:color .3s}
+.footer-credit-label:hover,.footer-credit-cta:hover{color:var(--dm-text-hover,#66bf99)}
+
+.dm-chip{--x:2;--y:2;position:relative;display:block;font-size:6.5px;width:22em;height:11.4em;border-radius:.7em;perspective:42em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dm-chip__tilt{position:relative;display:block;width:100%;height:100%;box-sizing:border-box;overflow:hidden;border-radius:.7em;
+  background:var(--dm-bg,#121615);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  transform:translate3d(0,0,0) rotateX(0) rotateY(0);
+  transition:transform .6s cubic-bezier(.22,1,.36,1),box-shadow .6s cubic-bezier(.22,1,.36,1)}
+.dm-chip__face{position:relative;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;background:var(--dm-bg,#121615)}
+.dm-chip__die{position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,#4f6ef726 0 .03em,#4f6ef700 .03em .62em),repeating-linear-gradient(0deg,#4f6ef726 0 .03em,#4f6ef700 .03em .62em);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000000b3 2.6em,#0000 5.6em) calc(100% - var(--x)*25%) calc(100% - var(--y)*25%)/200% 200% no-repeat;
+  mask:radial-gradient(circle at 50% 50%,#000 0,#000000b3 2.6em,#0000 5.6em) calc(100% - var(--x)*25%) calc(100% - var(--y)*25%)/200% 200% no-repeat;
+  opacity:0;transition:opacity .6s ease,mask-position .5s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.dm-chip__mark{position:relative;z-index:1;display:block;width:76%;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.dm-chip__logo{display:block;width:100%;aspect-ratio:524/266;background:var(--dm-accent,#4f6ef7);
+  -webkit-mask:url(dimana-logo.png) center/contain no-repeat;mask:url(dimana-logo.png) center/contain no-repeat}
+.dm-chip__spark{position:absolute;top:0;left:0;z-index:3;width:4.2em;height:.16em;border-radius:.1em;
+  background:linear-gradient(90deg,#4f6ef700,#4f6ef7 70%,#9fb4ff);box-shadow:0 0 .3em .05em #4f6ef799;
+  offset-path:inset(.0825em round .6em);offset-rotate:auto;offset-distance:0%;opacity:0;transition:opacity .5s ease;
+  animation:dm-chip-run 3.2s linear infinite paused;pointer-events:none}
+.dm-chip__spark+.dm-chip__spark{animation-delay:-1.6s}
+.dm-chip__zones{position:absolute;inset:-.4em;z-index:4;display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr)}
+
+.dm-chip:has(.dm-chip__zone:nth-child(5n+1):hover){--x:0}.dm-chip:has(.dm-chip__zone:nth-child(5n+2):hover){--x:1}
+.dm-chip:has(.dm-chip__zone:nth-child(5n+4):hover){--x:3}.dm-chip:has(.dm-chip__zone:nth-child(5n+5):hover){--x:4}
+.dm-chip:has(.dm-chip__zone:nth-child(-n+5):hover){--y:0}.dm-chip:has(.dm-chip__zone:nth-child(n+6):nth-child(-n+10):hover){--y:1}
+.dm-chip:has(.dm-chip__zone:nth-child(n+16):nth-child(-n+20):hover){--y:3}.dm-chip:has(.dm-chip__zone:nth-child(n+21):hover){--y:4}
+
+.dm-chip:hover .dm-chip__tilt,.dm-chip.is-live .dm-chip__tilt{
+  transform:translate3d(0,-.3em,0) rotateX(calc((2 - var(--y))*7deg)) rotateY(calc((var(--x) - 2)*7deg));
+  box-shadow:inset 0 0 0 1px rgba(79,110,247,.55),0 1em 1.6em -1em rgba(0,0,0,.8)}
+.dm-chip:hover .dm-chip__die,.dm-chip.is-live .dm-chip__die{opacity:1}
+.dm-chip:hover .dm-chip__spark,.dm-chip.is-live .dm-chip__spark,.dm-chip:focus-visible .dm-chip__spark{opacity:1;animation-play-state:running}
+.dm-chip:hover .dm-chip__mark,.dm-chip.is-live .dm-chip__mark{transform:translate3d(calc((var(--x) - 2)*-.1em),calc((var(--y) - 2)*-.1em),0) scale(1.04)}
+.dm-chip:focus-visible{outline:.12em solid #9fb4ff;outline-offset:.3em}
+.dm-chip:active .dm-chip__tilt{transform:translate3d(0,-.05em,0) rotateX(calc((2 - var(--y))*9deg)) rotateY(calc((var(--x) - 2)*9deg)) scale(.975);transition-duration:.18s}
+
+/* ingresso: classe .dm-js messa dal JS, così senza JavaScript il chip resta visibile */
+.dm-js .dm-chip{opacity:0;transform:translateY(40px) scale(.92);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.dm-js .dm-chip.is-in{opacity:1;transform:none}
+@keyframes dm-chip-run{to{offset-distance:100%}}
+@media(prefers-reduced-motion:reduce){
+  .dm-chip__tilt,.dm-chip:hover .dm-chip__tilt,.dm-chip.is-live .dm-chip__tilt,.dm-chip:active .dm-chip__tilt{transform:none}
+  .dm-chip__spark{display:none}
+  .dm-js .dm-chip{opacity:1;transform:none;transition:none}}

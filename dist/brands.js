@@ -23,7 +23,7 @@
   // Arrivando da un link (marchi.html#marchio-leone) il blocco esiste solo ora: ci si porta lì
   var target = location.hash && document.getElementById(location.hash.slice(1));
   if (target) requestAnimationFrame(function () {
-    var headerH = document.querySelector('.site-header').offsetHeight;
+    var headerH = document.querySelector('.nav').offsetHeight;
     window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - headerH - 16);
   });
 })();

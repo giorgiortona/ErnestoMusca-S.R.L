@@ -1,0 +1,216 @@
+/* Ernesto Musca — lo script del sito. Menu, hover, validazione del modulo e momenti sono di assets/system.js. */
+(function () {
+  'use strict';
+  var data = window.EM || { lines: [], brands: [] };
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var el = function (tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+  var brandById = {};
+  data.brands.forEach(function (b) { brandById[b.id] = b; });
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  window.EMutil = { esc: esc, brandById: brandById };
+  var countItems = function (l) { return l.families.reduce(function (n, f) { return n + f.items.length; }, 0); };
+
+  /* Hero 3D: l'avanzamento dello scroll, esposto come --p per il CSS e per la scena (hero3d.js) */
+  var hero = document.getElementById('hero');
+  function updateHero() {
+    if (!hero) return;
+    var r = hero.getBoundingClientRect();
+    var p = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
+    hero.style.setProperty('--p', p.toFixed(4));
+    window.EMheroProgress = p;
+  }
+  if (hero) setTimeout(function () { document.body.classList.add('is-ready'); }, 60);
+
+  /* Linee: card dai dati, scorrimento orizzontale agganciato allo scroll verticale */
+  var linesSection = $('#linee'), track = $('#lines-track'), lineCards = [];
+  if (track) {
+    data.lines.forEach(function (line) {
+      var card = el('a', 'line-card');
+      card.href = 'catalogo.html#' + line.id;
+      card.innerHTML =
+        '<div class="line-media"><img src="' + line.image + '" alt="" width="800" height="1000" loading="lazy"><span class="line-num" aria-hidden="true">' + line.n + '</span></div>' +
+        '<div class="line-body"><h3>' + esc(line.title) + '</h3><p class="line-lead">' + esc(line.lead || '') + '</p>' +
+        '<div class="line-foot"><span class="line-count">' + countItems(line) + ' prodotti · ' + line.families.length + ' famiglie</span>' +
+        '<span class="line-link" aria-hidden="true"><span>→</span></span></div></div>';
+      track.appendChild(card); lineCards.push(card);
+    });
+    var total = data.lines.reduce(function (n, l) { return n + countItems(l); }, 0);
+    var end = el('div', 'line-card end');
+    end.innerHTML = '<div><h3>Tutto il catalogo in una pagina</h3><p>' + total + ' prodotti, famiglia per famiglia, con ricerca e filtri.</p></div><a class="btn" href="catalogo.html">Apri il catalogo</a>';
+    track.appendChild(end);
+  }
+  var pinLines = false, trackShift = 0, lineTarget = 0, lineCurrent = 0, lineFrame = 0, lineTime = 0, cardCenters = [];
+  var count = $('.lines-count b'), bar = $('.lines-bar');
+  function paintLines() {
+    track.style.transform = 'translate3d(' + (-lineCurrent).toFixed(2) + 'px,0,0)';
+    var p = trackShift ? lineCurrent / trackShift : 0;
+    if (bar) bar.style.setProperty('--lp', p.toFixed(4));
+    if (count) count.textContent = String(Math.min(data.lines.length, 1 + Math.floor(p * data.lines.length * .999))).padStart(2, '0');
+    lineCards.forEach(function (c, i) {
+      c.style.setProperty('--shift', clamp((cardCenters[i] - lineCurrent - innerWidth / 2) / innerWidth, -1, 1).toFixed(3));
+    });
+  }
+  function animateLines(now) {
+    var dt = lineTime ? Math.min(now - lineTime, 64) : 16;
+    lineTime = now;
+    lineCurrent += (lineTarget - lineCurrent) * (1 - Math.exp(-dt / 75));
+    if (Math.abs(lineTarget - lineCurrent) < .15) lineCurrent = lineTarget;
+    paintLines();
+    if (lineCurrent !== lineTarget) lineFrame = requestAnimationFrame(animateLines);
+    else { lineFrame = 0; lineTime = 0; }
+  }
+  function layoutLines() {
+    if (!linesSection || !track) return;
+    cancelAnimationFrame(lineFrame); lineFrame = 0; lineTime = 0;
+    pinLines = !reduced && innerWidth > 760 && innerHeight > 600;
+    linesSection.classList.toggle('lines-native', !pinLines);
+    track.style.transform = '';
+    if (!pinLines) { linesSection.style.height = ''; return; }
+    trackShift = Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+    cardCenters = lineCards.map(function (c) { return c.offsetLeft + c.offsetWidth / 2; });
+    linesSection.style.height = (innerHeight + trackShift) + 'px';
+    lineCurrent = lineTarget = clamp(-linesSection.getBoundingClientRect().top, 0, trackShift);
+    paintLines();
+  }
+  function updateLines() {
+    if (!linesSection || !pinLines) return;
+    var r = linesSection.getBoundingClientRect();
+    lineTarget = clamp(-r.top, 0, trackShift);
+    // i salti lunghi (ancore, ricerca nella pagina) si fermano subito invece di far scorrere tutta la fila
+    if (r.top > 0 || r.bottom < innerHeight || Math.abs(lineTarget - lineCurrent) > innerWidth) { lineCurrent = lineTarget; paintLines(); }
+    else if (!lineFrame && lineCurrent !== lineTarget) lineFrame = requestAnimationFrame(animateLines);
+  }
+  // con la tastiera, la card che riceve il focus viene portata in vista
+  if (track) track.addEventListener('focusin', function (e) {
+    if (!pinLines) return;
+    var card = e.target.closest('.line-card');
+    var padL = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+    if (card) scrollTo({ top: scrollY + linesSection.getBoundingClientRect().top + clamp(card.offsetLeft - padL, 0, trackShift), behavior: 'auto' });
+  });
+
+  /* Marchi: dieci card, con le linee in cui il marchio compare */
+  var brandGrid = $('#brand-grid');
+  if (brandGrid) {
+    data.brands.forEach(function (b) {
+      var card = el('a', 'brand-card');
+      card.href = 'marchi.html#marchio-' + b.id;
+      card.innerHTML =
+        '<div class="brand-top"><span>' + esc(b.since) + '</span><span class="brand-dots" aria-hidden="true">' +
+        data.lines.map(function (l) { return '<i class="' + (b.lines.indexOf(l.id) >= 0 ? 'on' : '') + '"></i>'; }).join('') + '</span></div>' +
+        '<div class="brand-logo">' + (b.logo ? '<img src="' + b.logo + '" alt="" loading="lazy">' : '<span class="brand-wordmark" aria-hidden="true">' + esc(b.name) + '</span>') + '</div>' +
+        '<h3 class="brand-name">' + esc(b.name) + '</h3><p class="brand-place">' + esc(b.place) + '</p>';
+      brandGrid.appendChild(card);
+    });
+  }
+
+  /* Menu "Linee": passando su una linea, la scheda a destra mostra la sua foto, il nome e i numeri */
+  var menuCard = $('.nav__menu .menu-card');
+  if (menuCard) {
+    var panel = $('.panel', menuCard), cardTitle = $('.t-card', menuCard), cardLine = $('.t-small', menuCard);
+    var base = { img: $('img', panel), title: cardTitle.textContent, line: cardLine.textContent, href: menuCard.getAttribute('href') };
+    base.img.classList.add('is-on');
+    var pics = {};
+    data.lines.forEach(function (l) {
+      var img = el('img', 'frame__img');
+      img.src = l.image; img.alt = ''; img.loading = 'lazy';
+      panel.appendChild(img); pics[l.id] = img;
+    });
+    var showLine = function (l) {
+      var on = l ? pics[l.id] : base.img;
+      $$('img', panel).forEach(function (i) { i.classList.toggle('is-on', i === on); });
+      cardTitle.textContent = l ? l.title : base.title;
+      cardLine.textContent = l ? countItems(l) + ' prodotti · ' + l.families.length + ' famiglie' : base.line;
+      menuCard.setAttribute('href', l ? 'catalogo.html#' + l.id : base.href);
+    };
+    $$('.nav__menu .menu-col a').forEach(function (a) {
+      var id = (a.getAttribute('href').split('#')[1] || ''), l = data.lines.filter(function (x) { return x.id === id; })[0];
+      if (!l) return;
+      a.addEventListener('mouseenter', function () { showLine(l); });
+      a.addEventListener('focus', function () { showLine(l); });
+    });
+    // le foto si caricano la prima volta che il menu si apre, poi il cambio è immediato
+    var item = menuCard.closest('.nav__item');
+    if (item) {
+      item.addEventListener('mouseenter', function () { Object.keys(pics).forEach(function (k) { pics[k].loading = 'eager'; }); }, { once: true });
+      item.addEventListener('mouseleave', function () { showLine(null); });
+    }
+  }
+
+  /* Un solo ciclo per gli effetti legati allo scroll */
+  var queued = false;
+  function frame() { queued = false; updateHero(); updateLines(); }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', function () { layoutLines(); queue(); });
+  addEventListener('load', function () { layoutLines(); queue(); });
+  layoutLines(); frame();
+  if (document.fonts) document.fonts.ready.then(function () { layoutLines(); queue(); });
+
+  /* Preventivo: le linee come scelte; dal catalogo (index.html?linea=carta#preventivo) arriva già selezionata */
+  var chips = $('#form-chips'), form = $('#request-form');
+  if (chips) {
+    var pre = new URLSearchParams(location.search).get('linea');
+    data.lines.concat([{ id: 'completa', title: 'Una fornitura completa', short: 'Fornitura completa' }]).forEach(function (l) {
+      var lab = el('label', 'chip');
+      lab.innerHTML = '<input type="checkbox" name="linee" value="' + esc(l.title) + '"' + (pre === l.id ? ' checked' : '') + '><span>' + esc(l.short || l.title) + '</span>';
+      chips.appendChild(lab);
+    });
+  }
+  // system.js controlla i campi; questo gestore si registra dopo il suo, quindi parte solo se il modulo è valido
+  if (form) addEventListener('load', function () {
+    form.addEventListener('submit', function (e) {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      var fd = new FormData(form), linee = fd.getAll('linee');
+      var what = linee.length ? linee.join(', ') : 'Una fornitura per la mia attività';
+      var subject = 'Richiesta di preventivo: ' + what;
+      var body = 'Buongiorno,\n\nsono ' + fd.get('name') + (fd.get('company') ? ' di ' + fd.get('company') : '') + '.\nMi interessa: ' + what + '.\n\n' + fd.get('message') + '\n\nEmail: ' + fd.get('email') + '\n\nGrazie,\n' + fd.get('name');
+      location.href = 'mailto:info@ernestomusca.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      var st = $('[data-form-status]', form);
+      if (st) st.textContent = 'Richiesta preparata: completa l’invio nella tua app email. Se non si apre, scrivi a info@ernestomusca.com.';
+    });
+  });
+
+  /* Contatti: il modulo email è il pannello di partenza; telefono mostra WhatsApp.
+     Con il mouse basta passarci sopra, al tocco o al clic si sceglie il pannello. */
+  var panels = $('.contact-panels');
+  if (panels) {
+    var panelLinks = $$('[data-panel]');
+    var hoverable = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var showPanel = function (name) {
+      panels.dataset.active = name;
+      panelLinks.forEach(function (a) { a.classList.toggle('is-active', a.dataset.panel === name); });
+      $$('.contact-panels > *').forEach(function (p) {
+        var on = (name === 'whatsapp') === p.classList.contains('wa-panel');
+        p.setAttribute('aria-hidden', String(!on));
+        $$('a, input, textarea, button, select', p).forEach(function (f) { if (on) f.removeAttribute('tabindex'); else f.setAttribute('tabindex', '-1'); });
+      });
+    };
+    panelLinks.forEach(function (a) {
+      if (hoverable) a.addEventListener('mouseenter', function () { showPanel(a.dataset.panel); });
+      a.addEventListener('click', function (e) {
+        // su telefono il primo tocco mostra il pannello; se è già attivo, il link chiama o scrive
+        if (!hoverable && panels.dataset.active === a.dataset.panel) return;
+        e.preventDefault();
+        showPanel(a.dataset.panel);
+        if (innerWidth <= 1023) panels.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+    showPanel('email');
+  }
+
+  /* Pagine legali: nell'indice resta segnata la sezione che si sta leggendo */
+  var toc = $$('.legal-toc a');
+  if (toc.length && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        toc.forEach(function (a) { a.classList.toggle('is-current', a.getAttribute('href') === '#' + e.target.id); });
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    $$('.legal-section').forEach(function (s) { io.observe(s); });
+  }
+})();

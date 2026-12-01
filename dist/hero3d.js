@@ -6,7 +6,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const canvas = document.querySelector('.hero-canvas');
-const hero = document.querySelector('.hero');
+const hero = document.getElementById('hero');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function fail() { document.documentElement.classList.add('no-webgl'); if (canvas) canvas.remove(); }

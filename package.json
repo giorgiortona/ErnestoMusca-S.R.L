@@ -1,1 +1,1 @@
-{"name":"ernesto-musca","version":"1.0.0","private":true,"scripts":{"dev":"python3 -m http.server 4173 --directory dist","check":"node --check dist/app.js"}}
+{"name":"ernesto-musca","version":"1.0.0","private":true,"scripts":{"dev":"python3 -m http.server 4173 --directory dist","check":"node --check dist/site.js && node --check dist/catalog.js && node --check dist/brands.js && node --check dist/data.js"}}
