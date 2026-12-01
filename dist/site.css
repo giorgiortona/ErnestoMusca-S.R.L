@@ -445,7 +445,7 @@ html.has-intro body::after { display: none; }
 .em-menu.is-open .em-link:nth-child(4) { transition-delay: .3s; }
 .em-menu.is-open .em-link:nth-child(5) { transition-delay: .35s; }
 .em-link__n { font: 400 clamp(16px, 1.4vw, 20px)/1 "Instrument Serif", Georgia, serif; color: #a2978a; min-width: 2ch; transition: color .3s; }
-.em-link__roll { position: relative; display: block; overflow: visible; padding-right: 14px; font: italic 400 clamp(34px, min(5.4vw, 8.4vh), 84px)/1.08 "Instrument Serif", Georgia, serif; letter-spacing: -.015em; }
+.em-link__roll { position: relative; display: block; overflow: visible; padding-right: 14px; font: italic 400 clamp(38px, min(6vw, 8.8vh), 92px)/1.08 "Instrument Serif", Georgia, serif; letter-spacing: -.015em; }
 .em-link__a { display: block; transition: color .35s ease, transform .5s var(--em-ease); }
 .em-link__b { display: none; }
 .em-link:is(:hover, :focus-visible, .is-on) .em-link__a { color: #e5452f; transform: translateX(10px); }
@@ -463,7 +463,7 @@ html.has-intro body::after { display: none; }
 .em-menu__contacts a { color: #f5f3ef; width: fit-content; min-height: 32px; display: inline-flex; align-items: center; }
 .em-menu__contacts a:hover { color: #e5452f; }
 html.em-menu-open { overflow: hidden; }
-@media (max-width: 860px) { .em-menu__inner { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: space-between; gap: 16px; } .em-link__roll { font-size: clamp(30px, min(10vw, 6.6vh), 60px); } .em-menu__desc { min-height: 0; } .em-menu__side { grid-template-rows: auto; } .em-menu__pics { display: none; } }
+@media (max-width: 860px) { .em-menu__inner { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: space-between; gap: 16px; } .em-link__roll { font-size: clamp(32px, min(11vw, 7vh), 64px); } .em-menu__desc { min-height: 0; } .em-menu__side { grid-template-rows: auto; } .em-menu__pics { display: none; } }
 @media (prefers-reduced-motion: reduce) { .em-menu, .em-link, .em-link__a, .em-link__b { transition: none; } }
 
 /* il rimando al catalogo in home */
