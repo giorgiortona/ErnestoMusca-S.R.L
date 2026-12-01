@@ -14,6 +14,53 @@
   window.EMutil = { esc: esc, brandById: brandById };
   var countItems = function (l) { return l.families.reduce(function (n, f) { return n + f.items.length; }, 0); };
 
+  /* Intro: la scritta del footer su fondo scuro che si riempie di rosso, come al passaggio del mouse, poi il sipario sale.
+     Parte quando si entra nel sito o lo si ricarica (la riga in <head> mette html.em-intro prima del primo fotogramma)
+     e al clic sul logo: in home si rigioca sul posto, dalle altre pagine il sipario copre e porta alla home. */
+  var introOn = false;
+  function playIntro(fromClick) {
+    if (introOn) return; introOn = true;
+    var layer = el('div', 'em-intro__layer' + (fromClick ? ' is-closed' : ''),
+      '<div class="em-intro__word"><img src="assets/mark.svg" alt="" width="120" height="124"><span>Ernesto Musca</span></div>');
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+    root.classList.add('em-intro', 'has-intro');
+    void layer.offsetWidth;
+    var timers = [], at = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
+    var start = fromClick ? 650 : 80;
+    if (fromClick) { layer.classList.remove('is-closed'); at(650, function () { scrollTo({ top: 0, behavior: 'instant' }); }); }
+    at(start, function () { layer.classList.add('is-in'); });
+    at(start + 650, function () { layer.classList.add('is-lit'); });
+    var lift = function () {
+      timers.forEach(clearTimeout);
+      layer.classList.add('is-in', 'is-lit', 'is-gone');
+      root.classList.remove('em-intro');
+      setTimeout(function () { layer.remove(); root.classList.remove('has-intro'); introOn = false; }, 950);
+    };
+    at(start + 650 + 1500, lift);
+    layer.addEventListener('click', lift);
+    addEventListener('keydown', function k(e) { if (e.key === 'Escape') { removeEventListener('keydown', k); if (introOn) lift(); } });
+  }
+  if (root.classList.contains('em-intro')) {
+    if (/[?&]intro\b/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+    playIntro(false);
+  }
+  $$('.nav__logo').forEach(function (logo) {
+    logo.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      var home = /(^|\/)(index\.html)?$/.test(location.pathname);
+      e.preventDefault();
+      var b = $('.em-burger[aria-expanded="true"]'); if (b) b.click();
+      if (reduced) { if (home) scrollTo({ top: 0, behavior: 'instant' }); else location.href = 'index.html'; return; }
+      if (home) { playIntro(true); return; }
+      // dalle altre pagine: il sipario copre, poi la home riparte con l'intro intera
+      var cover = el('div', 'em-intro__layer is-closed');
+      cover.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cover); void cover.offsetWidth; cover.classList.remove('is-closed');
+      setTimeout(function () { location.href = 'index.html?intro'; }, 700);
+    });
+  });
+
   /* Hero 3D: l'avanzamento dello scroll, esposto come --p per il CSS e per la scena (hero3d.js) */
   var hero = document.getElementById('hero');
   function updateHero() {

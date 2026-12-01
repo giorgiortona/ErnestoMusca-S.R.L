@@ -222,6 +222,25 @@ h2, .t-h2 { font-family: var(--font-display); font-weight: var(--display-weight)
 .footer-word span { color: transparent; -webkit-text-stroke: 1px rgba(245, 243, 239, .42); background: linear-gradient(90deg, var(--em-red-bright), var(--em-red-bright)) no-repeat 0 0 / 0% 100%; -webkit-background-clip: text; background-clip: text; transition: background-size .8s var(--em-ease), -webkit-text-stroke-color .4s; padding-bottom: .08em; }
 .footer-word:hover span, .footer-word:focus-visible span { background-size: 100% 100%; -webkit-text-stroke-color: var(--em-red-bright); }
 .footer-word:hover img, .footer-word:focus-visible img { transform: rotate(-8deg) scale(1.06); }
+
+/* Intro: la scritta del footer a tutto schermo, si accende di rosso come al passaggio del mouse, poi il sipario sale */
+html.em-intro { overflow: hidden; }
+html.em-intro body::after { content: ""; position: fixed; inset: 0; z-index: 200; background: #15120f; animation: em-intro-safe .01s 6s forwards; }
+html.has-intro body::after { display: none; }
+@keyframes em-intro-safe { to { visibility: hidden; } }
+.em-intro__layer { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 0 var(--pad, 24px); background: #15120f; color: #f5f3ef; cursor: pointer;
+  clip-path: inset(0 0 0 0); transition: clip-path .9s cubic-bezier(.77, 0, .18, 1); }
+.em-intro__layer.is-closed { clip-path: inset(100% 0 0 0); }
+.em-intro__layer.is-gone { clip-path: inset(0 0 100% 0); }
+.em-intro__word { display: flex; align-items: center; gap: 2.2vw; font: 500 clamp(36px, 10.4vw, 176px)/.8 var(--font-display); letter-spacing: -.06em; white-space: nowrap; }
+.em-intro__word img { width: .78em; height: auto; opacity: 0; transform: translateY(.2em) scale(.9); transition: transform .9s var(--em-ease), opacity .6s ease; }
+.em-intro__word span { color: transparent; -webkit-text-stroke: 1px rgba(245, 243, 239, .42); background: linear-gradient(90deg, var(--em-red-bright), var(--em-red-bright)) no-repeat 0 0 / 0% 100%; -webkit-background-clip: text; background-clip: text; padding-bottom: .08em;
+  opacity: 0; transform: translateY(.25em); transition: opacity .6s ease, transform .9s var(--em-ease), background-size 1.3s cubic-bezier(.65, 0, .35, 1), -webkit-text-stroke-color .5s; }
+.em-intro__layer.is-in .em-intro__word img, .em-intro__layer.is-in .em-intro__word span { opacity: 1; transform: none; }
+.em-intro__layer.is-lit .em-intro__word span { background-size: 100% 100%; -webkit-text-stroke-color: var(--em-red-bright); }
+.em-intro__layer.is-lit .em-intro__word img { transform: rotate(-8deg) scale(1.06); }
+@media (max-width: 639px) { .em-intro__word { font-size: 12vw; } }
+.em-intro__layer.is-gone .em-intro__word { transform: translateY(-6vh); opacity: .4; transition: transform .9s cubic-bezier(.77, 0, .18, 1), opacity .9s; }
 .footer-bottom { align-items: center; display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 22px 0 max(22px, env(safe-area-inset-bottom)); margin-top: clamp(24px, 3vw, 40px); border-top: 1px solid rgba(245, 243, 239, .14); font-size: 14px; color: #a2978a; }
 .footer-legal { display: flex; gap: 20px; }
 .footer-legal a { color: #a2978a; min-height: 32px; display: inline-flex; align-items: center; }
