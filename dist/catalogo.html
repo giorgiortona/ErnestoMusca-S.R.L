@@ -8,7 +8,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Catalogo Ernesto Musca: 301 prodotti in sei linee">
 <meta property="og:description" content="Il catalogo Ernesto Musca: detergenza, carta, monouso, attrezzature, asporto e imballaggi, famiglia per famiglia.">
-<meta property="og:image" content="share.jpg">
+<meta property="og:image" content="share.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ernesto Musca: forniture per chi accoglie. Il marchio in 3D tra prodotti per bar, ristoranti e hotel.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <meta name="theme-color" content="#15120f">
@@ -21,7 +24,7 @@
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
 <link rel="stylesheet" href="assets/dimana-chip.css">
-<link rel="stylesheet" href="site.css?v=90">
+<link rel="stylesheet" href="site.css?v=93">
 <script src="assets/backgrounds/backgrounds.js"></script>
 </head>
 <body>
@@ -55,22 +58,26 @@
 </div>
 
 <main id="top">
-  <div class="page">
-    <div class="wrap page-head">
+  <div class="cx">
+    <header class="wrap cx-head">
       <h1>Catalogo</h1>
-      <p>301 prodotti in sei linee. Scegli una linea o cerca un articolo: per prezzi, formati e disponibilità richiedi un preventivo.</p>
-    </div>
-    <div class="cat-tools">
-      <div class="wrap cat-tools-inner">
-        <div class="cat-filters" id="cat-filters" role="group" aria-label="Filtra per linea"></div>
-        <label class="cat-search"><span class="sr-only">Cerca un prodotto</span>
+      <p class="cx-head__lead">301 prodotti. Sei linee.<br><span>Un solo fornitore.</span></p>
+    </header>
+    <div class="cx-tools">
+      <div class="wrap cx-tools__in">
+        <nav class="cx-nav" id="cat-nav" aria-label="Linee del catalogo"></nav>
+        <label class="cx-search"><span class="sr-only">Cerca un prodotto</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input type="search" id="cat-search" placeholder="Cerca un prodotto" autocomplete="off">
         </label>
       </div>
+      <div class="cx-progress" aria-hidden="true"><i></i></div>
     </div>
-    <div class="wrap" id="cat-lines"></div>
-    <p class="wrap cat-empty" id="cat-empty" role="status" hidden>Nessun prodotto trovato. <a href="index.html#preventivo">Chiedilo nel preventivo</a>.</p>
+    <div id="cat-lines"></div>
+    <div class="wrap cx-empty" id="cat-empty" role="status" hidden>
+      <p>Nessun prodotto con questo nome.</p>
+      <a class="cx-cta__btn" href="index.html#preventivo">Chiedilo nel preventivo<span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </main>
 
@@ -100,9 +107,9 @@
   </div>
 </footer>
 
-<script src="data.js?v=83" defer></script>
+<script src="data.js?v=90" defer></script>
 <script src="site.js?v=89" defer></script>
-<script src="catalog.js?v=82" defer></script>
+<script src="catalog.js?v=92" defer></script>
 <script src="assets/dimana-chip.js" defer></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>

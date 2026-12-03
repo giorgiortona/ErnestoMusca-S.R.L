@@ -5,7 +5,7 @@
 window.EM = {
   lines: [
     {
-      id: 'detergenza', n: '01', title: 'Detergenza professionale', short: 'Detergenza',
+      id: 'detergenza', color: '#1d6a73', claim: 'Cucine che brillano, ogni giorno.', n: '01', title: 'Detergenza professionale', short: 'Detergenza',
       lead: 'Lavastoviglie, brillantanti, pavimenti, bagno e igienizzanti per cucine.',
       image: 'assets/01_detergenza.webp?v=3',
       families: [
@@ -22,7 +22,7 @@ window.EM = {
       ]
     },
     {
-      id: 'carta', n: '02', title: 'Carta e tovagliato', short: 'Carta',
+      id: 'carta', color: '#8c6239', claim: 'Carta per ogni tavola e ogni bagno.', n: '02', title: 'Carta e tovagliato', short: 'Carta',
       lead: 'Bobine, carta igienica, asciugamani, tovaglioli e tovaglie.',
       image: 'assets/02_carta.webp?v=4',
       families: [
@@ -34,7 +34,7 @@ window.EM = {
       ]
     },
     {
-      id: 'monouso', n: '03', title: 'Monouso per bar e tavola', short: 'Monouso',
+      id: 'monouso', color: '#4d6a3c', claim: 'Il servizio usa e getta, fatto bene.', n: '03', title: 'Monouso per bar e tavola', short: 'Monouso',
       lead: 'Bicchieri, cannucce, piatti e posate bio, guanti e kit per hotel.',
       image: 'assets/03_monouso.webp',
       families: [
@@ -50,7 +50,7 @@ window.EM = {
       ]
     },
     {
-      id: 'attrezzature', n: '04', title: 'Attrezzature e dispenser', short: 'Attrezzature',
+      id: 'attrezzature', color: '#2c4f86', claim: 'Gli strumenti giusti per pulire.', n: '04', title: 'Attrezzature e dispenser', short: 'Attrezzature',
       lead: 'Panni, scope, mop, tergivetro e dispenser per carta e sapone.',
       image: 'assets/04_attrezzature.webp',
       families: [
@@ -60,7 +60,7 @@ window.EM = {
       ]
     },
     {
-      id: 'food', n: '05', title: 'Asporto e contenitori', short: 'Asporto',
+      id: 'food', color: '#b1442c', claim: 'L’asporto che arriva come appena fatto.', n: '05', title: 'Asporto e contenitori', short: 'Asporto',
       lead: 'Box per fritti e hamburger, alluminio, vaschette e vassoi.',
       image: 'assets/05_food.webp',
       families: [
@@ -74,7 +74,7 @@ window.EM = {
       ]
     },
     {
-      id: 'imballaggi', n: '06', title: 'Imballaggi, sacchi e pellicole', short: 'Imballaggi',
+      id: 'imballaggi', color: '#6b3f5c', claim: 'Confezioni che fanno bella figura.', n: '06', title: 'Imballaggi, sacchi e pellicole', short: 'Imballaggi',
       lead: 'Scatole per pizza e dolci, sacchetti, pellicole e sottovuoto.',
       image: 'assets/06_imballaggi.webp?v=4',
       families: [

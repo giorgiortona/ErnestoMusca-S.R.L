@@ -1,20 +1,22 @@
-/* Catalogo: per ogni linea il testo scorre a sinistra e la foto resta ferma a destra.
-   Scorrendo, la foto e l'etichetta seguono la famiglia di prodotti in lettura; passando con il mouse su un
-   nome compare subito la sua foto. Filtro per linea e ricerca testuale come prima.
-   Una famiglia può avere la sua foto (data.js: families[].image); senza, usa quella della linea. */
+/* Catalogo: ogni linea si apre con una fascia del suo colore (nome grande, una frase, i numeri e la foto), poi le
+   famiglie: a sinistra la foto della famiglia, ferma mentre si scorre il suo elenco, a destra il nome grande e i
+   prodotti su due colonne. In alto la barra con la ricerca e le sei linee: un clic porta alla linea, e la linea che
+   si sta leggendo si colora da sola. La ricerca guarda tutto il catalogo e lascia solo le famiglie che contengono
+   la parola cercata. Un link da fuori (catalogo.html#carta) porta direttamente alla linea. */
 (function () {
   'use strict';
   var data = window.EM, util = window.EMutil;
   if (!data || !util) return;
   var esc = util.esc;
+  var root = document.documentElement;
   var linesBox = document.getElementById('cat-lines');
-  var filters = document.getElementById('cat-filters');
+  var nav = document.getElementById('cat-nav');
   var search = document.getElementById('cat-search');
   var empty = document.getElementById('cat-empty');
-  var tools = document.querySelector('.cat-tools');
-  var active = 'tutte';
+  var tools = document.querySelector('.cx-tools');
+  var bar = document.querySelector('.cx-progress i');
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var countItems = function (l) { return l.families.reduce(function (n, f) { return n + f.items.length; }, 0); };
 
   // una riga prodotto: il nome in evidenza e, sotto, formato e dettagli (il testo dopo la prima virgola)
   function hl(t, q) {
@@ -24,227 +26,152 @@
   function itemHTML(t, q) {
     var c = t.indexOf(', '), name = c > 0 ? t.slice(0, c) : t, spec = c > 0 ? t.slice(c + 2) : '';
     spec = spec ? spec.charAt(0).toUpperCase() + spec.slice(1) : '';
-    return '<span class="item-name">' + hl(name, q) + '</span>' + (spec ? '<span class="item-spec">' + hl(spec, q) + '</span>' : '');
+    return '<span class="cx-item__name">' + hl(name, q) + '</span>' + (spec ? '<span class="cx-item__spec">' + hl(spec, q) + '</span>' : '');
   }
-  var countItems = function (l) { return l.families.reduce(function (n, f) { return n + f.items.length; }, 0); };
-  var total = data.lines.reduce(function (n, l) { return n + countItems(l); }, 0);
+  var small = function (src) { return src.replace(/\.webp(\?.*)?$/, '-600.webp$1'); };
 
-  [{ id: 'tutte', short: 'Tutte', n: total }].concat(data.lines.map(function (l) { return { id: l.id, short: l.short, n: countItems(l) }; })).forEach(function (f) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'cat-filter'; b.dataset.filter = f.id;
-    b.setAttribute('aria-pressed', String(f.id === active));
-    b.innerHTML = esc(f.short) + '<b>' + f.n + '</b>';
-    b.addEventListener('click', function () { setFilter(f.id, true); });
-    filters.appendChild(b);
+  /* La barra: un bottone per linea, con il pallino del suo colore */
+  data.lines.forEach(function (l) {
+    var a = document.createElement('a');
+    a.className = 'cx-chip'; a.href = '#' + l.id; a.dataset.line = l.id;
+    a.style.setProperty('--lc', l.color);
+    a.textContent = l.short;
+    nav.appendChild(a);
   });
+  var chips = [].slice.call(nav.querySelectorAll('.cx-chip'));
 
-  /* La fila dei filtri scorre di lato: una freccia lo dice e la fa scorrere; in fondo si gira e torna all'inizio */
-  (function () {
-    var wrap = document.createElement('div'); wrap.className = 'cat-filters-wrap';
-    filters.parentNode.insertBefore(wrap, filters); wrap.appendChild(filters);
-    var more = document.createElement('button');
-    more.type = 'button'; more.className = 'cat-filters-more'; more.setAttribute('aria-label', 'Mostra altre linee');
-    more.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    wrap.appendChild(more);
-    function check() {
-      var rest = filters.scrollWidth - filters.clientWidth - filters.scrollLeft;
-      var over = filters.scrollWidth > filters.clientWidth + 4;
-      wrap.classList.toggle('has-more', over && rest > 4);
-      wrap.classList.toggle('at-end', over && rest <= 4);
-      more.setAttribute('aria-label', rest <= 4 ? 'Torna alle prime linee' : 'Mostra altre linee');
-    }
-    more.addEventListener('click', function () {
-      var atEnd = filters.scrollWidth - filters.clientWidth - filters.scrollLeft <= 4;
-      filters.scrollTo({ left: atEnd ? 0 : filters.scrollLeft + filters.clientWidth * .7, behavior: reduced ? 'auto' : 'smooth' });
-    });
-    filters.addEventListener('scroll', check, { passive: true });
-    addEventListener('resize', check);
-    setTimeout(check, 0);
-  })();
-
-  /* Una sezione per linea: la colonna con la foto e la colonna con il testo */
-  var views = [];
-  data.lines.forEach(function (line, li) {
+  /* Le linee */
+  var sections = [];
+  data.lines.forEach(function (line) {
     var sec = document.createElement('section');
-    sec.className = 'cat-line'; sec.id = line.id; sec.dataset.line = line.id;
+    sec.className = 'cx-line'; sec.id = line.id; sec.dataset.line = line.id;
+    sec.style.setProperty('--lc', line.color);
     sec.setAttribute('aria-labelledby', 't-' + line.id);
-
-    // il mazzo: una scheda per famiglia, una dietro l'altra in profondità
-    var html = '<div class="cat-visual"><div class="cat-frame"><div class="cat-deck">' +
-      line.families.map(function (f, i) {
-        return '<div class="cat-card" data-card="' + i + '"><img src="' + (f.image || line.image) + '" alt="" width="1000" height="1250"' + (i > 2 ? ' loading="lazy"' : '') + '></div>';
-      }).join('') +
-      '</div><div class="cat-tag" aria-hidden="true"><span class="cat-tag__n">01</span><span class="cat-tag__name">' + esc(line.families[0].name) + '</span><span class="cat-tag__count">' + line.families[0].items.length + ' prodotti</span></div>' +
-      '</div></div>' +
-      '<div class="cat-text"><p class="cat-line__n">' + line.n + ' / ' + String(data.lines.length).padStart(2, '0') + '</p>' +
-      '<h2 id="t-' + line.id + '">' + esc(line.title) + '</h2>' +
-      (line.lead ? '<p class="cat-line__lead">' + esc(line.lead) + '</p>' : '') +
-      '<div class="cat-families">';
+    var n = countItems(line);
+    var html =
+      '<header class="cx-hero"><div class="wrap cx-hero__in">' +
+        '<div class="cx-hero__copy">' +
+          '<h2 class="cx-hero__title" id="t-' + line.id + '">' + esc(line.title) + '</h2>' +
+          '<p class="cx-hero__claim">' + esc(line.claim || line.lead || '') + '</p>' +
+          '<p class="cx-hero__stats"><span><b>' + n + '</b> prodotti</span><span><b>' + line.families.length + '</b> famiglie</span></p>' +
+        '</div>' +
+        '<figure class="cx-hero__pic"><img src="' + line.image + '" srcset="' + small(line.image) + ' 600w, ' + line.image + ' 1000w" sizes="(max-width: 900px) 90vw, 36vw" alt="" width="1000" height="1250" loading="lazy" decoding="async"></figure>' +
+      '</div></header>' +
+      '<div class="wrap cx-fams">';
     line.families.forEach(function (f, i) {
-      var id = line.id + '-f' + i;
-      html += '<div class="family open" data-fam="' + i + '" data-text="' + esc((f.name + ' ' + f.items.join(' ')).toLowerCase()) + '">' +
-        '<button class="family-head" type="button" aria-expanded="true" aria-controls="' + id + '"><span class="family-n">' + String(i + 1).padStart(2, '0') + '</span><h3>' + esc(f.name) + '</h3><span class="count">' + f.items.length + ' prodotti</span><span class="pm" aria-hidden="true"></span></button>' +
-        '<div class="family-body" id="' + id + '"><div>' +
-        '<figure class="family-photo" aria-hidden="true"><img src="' + (f.image || line.image) + '" alt="" width="1000" height="1250" loading="lazy"></figure>' +
-        '<div class="family-inner">' +
-        '<ul class="family-items">' + f.items.map(function (t) { return '<li data-item="' + esc(t) + '">' + itemHTML(t, '') + '</li>'; }).join('') + '</ul>' +
-        '<div class="family-foot"><a class="family-cta" href="index.html?linea=' + line.id + '#preventivo">Richiedi un preventivo<span aria-hidden="true">→</span></a></div>' +
-        '</div></div></div></div>';
+      html += '<article class="cx-fam" data-text="' + esc((f.name + ' ' + f.items.join(' ')).toLowerCase()) + '">' +
+        '<figure class="cx-fam__pic"><img src="' + (f.image || line.image) + '" alt="" width="1000" height="1250" loading="lazy" decoding="async"></figure>' +
+        '<div class="cx-fam__body">' +
+          '<h3 class="cx-fam__title">' + esc(f.name) + '<span class="cx-fam__count">' + f.items.length + '</span></h3>' +
+          '<ul class="cx-items">' + f.items.map(function (t) { return '<li class="cx-item" data-item="' + esc(t) + '">' + itemHTML(t, '') + '</li>'; }).join('') + '</ul>' +
+        '</div></article>';
     });
-    sec.innerHTML = html + '</div></div>';
+    html += '</div><div class="wrap cx-cta"><a class="cx-cta__btn" href="index.html?linea=' + line.id + '#preventivo">Chiedi un preventivo per ' + esc(line.short.toLowerCase()) + '<span aria-hidden="true">→</span></a></div>';
+    sec.innerHTML = html;
     linesBox.appendChild(sec);
-    views.push({
-      line: line, sec: sec, cur: -1, hover: -1, p: 0, target: 0, order: [],
-      cards: [].slice.call(sec.querySelectorAll('.cat-card')),
-      tagN: sec.querySelector('.cat-tag__n'), tagName: sec.querySelector('.cat-tag__name'), tagCount: sec.querySelector('.cat-tag__count'),
-      fams: [].slice.call(sec.querySelectorAll('.family'))
-    });
+    sections.push({ line: line, el: sec, fams: [].slice.call(sec.querySelectorAll('.cx-fam')) });
   });
 
-  /* La posizione nel mazzo: p (0 = prima famiglia visibile, 1.5 = a metà tra la seconda e la terza).
-     La scheda davanti (d = 0) è piatta; quelle dopo (d > 0) aspettano dietro, più piccole, più in alto e più scure;
-     quella appena letta (d < 0) si ribalta all'indietro e sale via. */
-  var ease = function (t) { return t * t * (3 - 2 * t); };
-  function render(v) {
-    // dissolvenza: la foto della famiglia in lettura è piena, le altre svaniscono; nessuna rotazione
-    v.cards.forEach(function (c, i) {
-      var k = v.order.indexOf(i);
-      if (k < 0) { c.style.visibility = 'hidden'; return; }
-      var d = Math.abs(k - v.p);
-      c.style.visibility = d > 1.2 ? 'hidden' : '';
-      c.style.opacity = reduced ? (d < .5 ? 1 : 0) : Math.max(0, 1 - d * 1.6).toFixed(3);
-      c.style.transform = reduced ? 'none' : 'scale(' + (1 + Math.min(1, d) * .04).toFixed(3) + ')';
-      c.style.zIndex = String(1000 - Math.round(d * 100));
-    });
-    var cur = v.order[Math.max(0, Math.min(v.order.length - 1, Math.round(v.p)))];
-    if (cur != null && cur !== v.cur) {
-      v.cur = cur;
-      var f = v.line.families[cur];
-      v.tagN.textContent = String(cur + 1).padStart(2, '0');
-      v.tagName.textContent = f.name;
-      v.tagCount.textContent = f.items.length + ' prodotti';
-      v.fams.forEach(function (el) { el.classList.toggle('is-current', +el.dataset.fam === cur); });
+  /* Le famiglie entrano salendo appena quando arrivano sullo schermo */
+  if ('IntersectionObserver' in window && !reduced) {
+    root.classList.add('cx-anim');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    [].forEach.call(linesBox.querySelectorAll('.cx-fam, .cx-hero'), function (n) { io.observe(n); });
+  }
+
+  /* La linea che si sta leggendo: il suo bottone si colora, la barra prende il suo colore e mostra quanto manca */
+  var toolsH = function () { return (document.querySelector('.nav') || { offsetHeight: 0 }).offsetHeight + (tools ? tools.offsetHeight : 0); };
+  var current = '';
+  function spy() {
+    var y = toolsH() + innerHeight * .25, cur = null;
+    sections.forEach(function (s) { if (!s.el.hidden && s.el.getBoundingClientRect().top <= y) cur = s; });
+    var id = cur ? cur.line.id : '';
+    if (id !== current) {
+      current = id;
+      chips.forEach(function (c) {
+        var on = c.dataset.line === id;
+        c.classList.toggle('is-on', on);
+        if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+        // su telefono il bottone attivo scorre in vista nella fila
+        if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: c.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+      });
+      if (tools) tools.style.setProperty('--lc', cur ? cur.line.color : '#15120f');
+    }
+    if (bar) {
+      var r = linesBox.getBoundingClientRect();
+      bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, (y - r.top) / Math.max(1, r.height))).toFixed(4) + ')';
     }
   }
+  var queued = false;
+  addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; spy(); }); } }, { passive: true });
+  addEventListener('resize', spy);
 
-  /* Dalla posizione di lettura. La scheda reagisce da subito: mentre si legge la famiglia si inclina e si alza di
-     poco, in proporzione allo scroll (fino a 0.16); nell'ultimo 30% si ribalta e lascia il posto alla successiva. */
-  function scrollTarget(v) {
-    // su tablet e telefono la foto resta ferma in alto: si legge subito sotto di lei
-    var vis = v.sec.querySelector('.cat-visual'), anchor = innerHeight * .42, k = 0, frac = 0;
-    if (innerWidth < 1024 && vis) anchor = Math.min(innerHeight * .8, vis.getBoundingClientRect().bottom + 48);
-    var tops = v.order.map(function (i) { return v.fams[i].getBoundingClientRect().top; });
-    for (var j = 0; j < tops.length; j++) if (tops[j] <= anchor) k = j;
-    if (k < tops.length - 1 && tops[0] <= anchor) frac = Math.max(0, Math.min(1, (anchor - tops[k]) / Math.max(1, tops[k + 1] - tops[k])));
-    return k + (frac < .7 ? .16 * frac / .7 : .16 + .84 * ease((frac - .7) / .3));
+  // porta all'inizio di una linea, appena sotto la barra
+  function goTo(id, smooth) {
+    var el = document.getElementById(id); if (!el || el.hidden) return;
+    var top = el.getBoundingClientRect().top + scrollY - toolsH() + 1;
+    scrollTo({ top: top, behavior: smooth && !reduced ? 'smooth' : 'auto' });
   }
-  var running = false;
-  function tick() {
-    var moving = false;
-    if (innerWidth < 1024) { running = false; phonePhotos(); return; }
-    views.forEach(function (v) {
-      if (v.sec.hidden || !v.order.length) return;
-      var r = v.sec.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > innerHeight + 200) return;
-      v.target = v.hover >= 0 && v.order.indexOf(v.hover) >= 0 ? v.order.indexOf(v.hover) : scrollTarget(v);
-      var dp = v.target - v.p;
-      var follow = v.hover >= 0 ? .18 : .55;
-      if (Math.abs(dp) > .0015 && !reduced) { v.p += dp * follow; moving = true; } else v.p = v.target;
-      render(v);
-    });
-    running = moving;
-    if (moving) requestAnimationFrame(tick);
-  }
-  /* Su tablet e telefono: ogni famiglia ha la sua foto sotto il nome; scorrendo si raddrizza e si avvicina,
-     come una scheda che arriva in primo piano, e la foto dentro scorre appena. */
-  function phonePhotos() {}
-  function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
-  function syncOrder() { views.forEach(function (v) { v.order = v.fams.filter(function (el) { return !el.hidden; }).map(function (el) { return +el.dataset.fam; }); }); }
-  syncOrder();
-  // scorrendo, comanda lo scroll: un mouse fermo sull'elenco non fa più saltare il mazzo
-  var lastScroll = 0, mx = -1, my = -1;
-  addEventListener('scroll', function () { lastScroll = performance.now(); views.forEach(function (v) { v.hover = -1; }); if (innerWidth < 1024) phonePhotos(); kick(); }, { passive: true });
-  document.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
-  addEventListener('resize', function () { setTools(); kick(); });
-
-  /* Al passaggio del mouse su un nome il mazzo scorre fino alla sua foto; uscendo torna alla lettura */
-  if (canHover) views.forEach(function (v) {
-    v.fams.forEach(function (el) {
-      el.querySelector('.family-head').addEventListener('mouseenter', function (e) {
-        // solo se è il mouse a muoversi: dopo uno scroll il browser segnala un passaggio anche col puntatore fermo
-        if (performance.now() - lastScroll < 250 || (e.clientX === mx && e.clientY === my)) return;
-        v.hover = +el.dataset.fam; kick();
-      });
-    });
-    v.sec.querySelector('.cat-families').addEventListener('mouseleave', function () { v.hover = -1; kick(); });
-  });
-  // con la tastiera vale lo stesso del mouse
-  linesBox.addEventListener('focusin', function (e) {
-    var head = e.target.closest('.family-head'); if (!head) return;
-    var sec = head.closest('.cat-line'), v = views.filter(function (x) { return x.sec === sec; })[0];
-    if (v) { v.hover = +head.parentNode.dataset.fam; kick(); }
-  });
-  linesBox.addEventListener('focusout', function () { views.forEach(function (v) { v.hover = -1; }); kick(); });
-
-  linesBox.addEventListener('click', function (e) {
-    var head = e.target.closest('.family-head'); if (!head) return;
-    var fam = head.parentNode, open = !fam.classList.contains('open');
-    fam.classList.toggle('open', open); head.setAttribute('aria-expanded', String(open));
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest('.cx-chip'); if (!a) return;
+    e.preventDefault();
+    if (search.value) { search.value = ''; apply(); }
+    goTo(a.dataset.line, true);
+    history.replaceState(null, '', '#' + a.dataset.line);
   });
 
-  // la foto resta ferma subito sotto la barra di filtri e ricerca
-  function setTools() { document.documentElement.style.setProperty('--tools', (tools ? tools.offsetHeight : 0) + 'px'); }
-  setTools();
-
+  /* Ricerca: lascia solo le famiglie con la parola cercata, evidenziata */
   function apply() {
-    var q = search.value.trim().toLowerCase();
-    // la ricerca guarda sempre tutto il catalogo: con un filtro attivo si torna a "Tutte"
-    if (q && active !== 'tutte') {
-      active = 'tutte';
-      filters.querySelectorAll('.cat-filter').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === 'tutte')); });
-    }
-    var any = false;
-    views.forEach(function (v) {
-      var lineOk = active === 'tutte' || v.sec.dataset.line === active;
+    var q = search.value.trim().toLowerCase(), any = false;
+    sections.forEach(function (s) {
       var shown = 0;
-      v.fams.forEach(function (fam) {
+      s.fams.forEach(function (fam) {
         var match = !q || fam.dataset.text.indexOf(q) >= 0;
-        fam.hidden = !(lineOk && match);
-        fam.querySelectorAll('li').forEach(function (li) {
+        fam.hidden = !match;
+        if (match) shown++;
+        [].forEach.call(fam.querySelectorAll('.cx-item'), function (li) {
           li.innerHTML = itemHTML(li.dataset.item, q);
+          li.classList.toggle('is-dim', !!q && li.dataset.item.toLowerCase().indexOf(q) < 0 && fam.querySelector('.cx-fam__title').textContent.toLowerCase().indexOf(q) < 0);
         });
-        if (q && match) { fam.classList.add('open'); fam.querySelector('.family-head').setAttribute('aria-expanded', 'true'); }
-        if (!fam.hidden) shown++;
       });
-      v.sec.hidden = !lineOk || shown === 0;
-      if (!v.sec.hidden) any = true;
-      v.cur = -1;
+      s.el.hidden = shown === 0;
+      if (shown) any = true;
     });
     empty.hidden = any;
-    syncOrder(); views.forEach(function (v) { v.p = 0; }); kick();
+    root.classList.toggle('cx-searching', !!q);
+    chips.forEach(function (c) { var s = document.getElementById(c.dataset.line); c.classList.toggle('is-off', !!s && s.hidden); });
+    current = ''; spy();
   }
-  function setFilter(id, scroll) {
-    active = id;
-    filters.querySelectorAll('.cat-filter').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === id)); });
-    apply();
-    if (scroll) scrollToLine(id);
-  }
-  // porta all'inizio della linea scelta, sotto la barra di filtri e ricerca
-  function scrollToLine(id) {
-    var target = id === 'tutte' ? document.querySelector('.cat-line:not([hidden])') : document.getElementById(id);
-    if (!target) return;
-    var headerH = document.querySelector('.nav').offsetHeight;
-    var top = target.getBoundingClientRect().top + scrollY - (tools ? tools.offsetHeight : 0) - headerH - 24;
-    scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
-  }
-  search.addEventListener('input', apply);
+  var searchT = 0;
+  search.addEventListener('input', function () {
+    clearTimeout(searchT);
+    searchT = setTimeout(function () {
+      apply();
+      // il primo risultato in vista
+      var first = sections.filter(function (s) { return !s.el.hidden; })[0];
+      if (search.value.trim() && first) goTo(first.line.id, false);
+    }, 120);
+  });
 
-  // un link da fuori (catalogo.html#carta) apre direttamente la linea
+  // le ancore (anche quelle del browser) si fermano appena sotto la barra, non dietro
+  function margins() { var h = toolsH() + 'px'; sections.forEach(function (s) { s.el.style.scrollMarginTop = h; }); }
+  margins(); addEventListener('resize', margins);
+
+  // un link da fuori (catalogo.html#carta) apre direttamente la linea: subito e di nuovo a pagina caricata,
+  // perché il browser salta all'ancora per conto suo quando finisce di caricare
   var hash = location.hash.slice(1);
   if (data.lines.some(function (l) { return l.id === hash; })) {
-    setFilter(hash, false);
-    requestAnimationFrame(function () { scrollToLine(hash); });
+    requestAnimationFrame(function () { goTo(hash, false); spy(); });
+    addEventListener('load', function () { setTimeout(function () { goTo(hash, false); spy(); }, 0); });
   }
-  views.forEach(function (v) { render(v); });
-  kick();
+  // cambio di ancora senza ricaricare (indietro, link interni): si torna a tutto il catalogo e si va alla linea
+  addEventListener('hashchange', function () {
+    var id = location.hash.slice(1);
+    if (!data.lines.some(function (l) { return l.id === id; })) return;
+    if (search.value) { search.value = ''; apply(); }
+    goTo(id, true);
+  });
+  spy();
 })();
