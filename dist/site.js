@@ -325,33 +325,49 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { openMenu(false); burger.focus(); } });
     $$('a', emMenu).forEach(function (a) { a.addEventListener('click', function () { openMenu(false); }); });
 
-    // su pc: sopra il bottone, una foto per voce che cambia passando sulle scritte (Preventivo resta senza foto)
-    var MENU_PICS = { 'index.html': 'assets/00_hero.webp', 'catalogo.html': 'assets/famiglie/detergenza-4.webp', 'marchi.html': 'assets/famiglie/carta-1.webp', 'index.html#azienda': 'assets/07_magazzino-800.webp' };
+    // su pc: sopra il bottone, un riquadro che cambia passando sulle voci (Preventivo resta senza immagine).
+    // Home: il marchio in 3D dell'apertura; Catalogo: cucina e ristorazione; Marchi: le facce del parallelepipedo, una al secondo
     var menuSide = $('.em-menu__side', emMenu);
     if (menuSide) {
-      var picsBox = el('div', 'em-menu__pics'), picFor = {};
+      var picsBox = el('div', 'em-menu__pics'), slidesFor = {};
       picsBox.setAttribute('aria-hidden', 'true');
-      $$('.em-link', emMenu).forEach(function (a) {
-        var src = MENU_PICS[a.getAttribute('href')]; if (!src) return;
-        var im = new Image(); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = src;
-        picsBox.appendChild(im); picFor[a.getAttribute('href')] = im;
+      var addSlide = function (href, html, cls) {
+        var s = el('div', 'em-menu__slide' + (cls ? ' ' + cls : ''), html);
+        picsBox.appendChild(s); (slidesFor[href] = slidesFor[href] || []).push(s);
+      };
+      var pic = function (src) { return '<img src="' + src + '" alt="" decoding="async" loading="lazy">'; };
+      addSlide('index.html', pic('assets/menu-logo-3d.webp'), 'is-mark');
+      addSlide('catalogo.html', pic('assets/famiglie/detergenza-7.webp'));
+      data.brands.forEach(function (b) {
+        addSlide('marchi.html', pic(b.photo) + '<span class="em-menu__brand-logo">' + (b.logo ? '<img src="' + b.logo + '" alt="" loading="lazy">' : '<b>' + esc(b.name) + '</b>') + '</span>');
+        picsBox.lastChild.style.setProperty('--c', b.color || '#15120f');
       });
+      addSlide('index.html#azienda', pic('assets/07_magazzino-800.webp'));
       menuSide.insertBefore(picsBox, menuSide.firstChild);
       var curLink = $('.em-link[aria-current]', emMenu) || $('.em-link', emMenu);
-      var showPic = function (a) {
-        var on = picFor[a.getAttribute('href')];
-        picsBox.classList.toggle('is-empty', !on);
-        $$('img', picsBox).forEach(function (im) { im.classList.toggle('is-on', im === on); });
+      var cycleT = 0;
+      var setOn = function (s) {
+        picsBox.classList.toggle('is-empty', !s);
+        picsBox.classList.toggle('is-mark', !!s && s.classList.contains('is-mark'));
+        $$('.em-menu__slide', picsBox).forEach(function (x) { x.classList.toggle('is-on', x === s); });
       };
-      showPic(curLink);
-      // le foto si caricano appena si apre il menu, così il cambio è immediato
+      var showPic = function (a) {
+        var list = slidesFor[a.getAttribute('href')] || [], k = 0;
+        clearInterval(cycleT);
+        setOn(list[0]);
+        // più immagini per la stessa voce (i marchi): si alternano ogni secondo finché il cursore resta lì
+        if (list.length > 1 && !reduced) cycleT = setInterval(function () { k = (k + 1) % list.length; setOn(list[k]); }, 1000);
+      };
+      showPic(curLink); clearInterval(cycleT);
+      // le immagini si caricano appena si apre il menu, così il cambio è immediato
       burger.addEventListener('click', function () { $$('img', picsBox).forEach(function (im) { im.loading = 'eager'; }); }, { once: true });
       $$('.em-link', emMenu).forEach(function (a) {
         var show = function () { showPic(a); };
         a.addEventListener('mouseenter', show);
         a.addEventListener('focus', show);
       });
-      $('.em-menu__links', emMenu).addEventListener('mouseleave', function () { showPic(curLink); });
+      $('.em-menu__links', emMenu).addEventListener('mouseleave', function () { showPic(curLink); clearInterval(cycleT); });
+      burger.addEventListener('click', function () { if (burger.getAttribute('aria-expanded') !== 'true') clearInterval(cycleT); });
     }
   }
 
