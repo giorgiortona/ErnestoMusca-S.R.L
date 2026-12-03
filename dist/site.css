@@ -439,16 +439,16 @@ main h2 { font-size: clamp(44px, 6.4vw, 104px); }
 .wa-title { margin-top: 0; }
 
 /* ------------------------------------------------------------ footer: link in fila e il nome grande */
-.site-footer { background: #15120f; color: #f5f3ef; padding-top: clamp(64px, 7vw, 112px); overflow: hidden; --ink: #f5f3ef; --muted: #a2978a; }
-.footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px 64px; flex-wrap: wrap; }
-.footer-nav { display: flex; flex-wrap: wrap; gap: 8px 40px; font: 500 clamp(22px, 2.2vw, 32px)/1.2 var(--font-display); letter-spacing: -.03em; }
+.site-footer { background: #15120f; color: #f5f3ef; padding-top: clamp(40px, 4.5vw, 72px); overflow: hidden; --ink: #f5f3ef; --muted: #a2978a; }
+.footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px 48px; flex-wrap: wrap; }
+.footer-nav { display: flex; flex-wrap: wrap; gap: 6px 28px; font: 500 clamp(22px, 2.2vw, 32px)/1.2 var(--font-display); letter-spacing: -.03em; }
 .footer-nav a:hover, .footer-contacts a:hover { color: var(--em-red-bright); }
-.footer-contacts { display: flex; flex-direction: column; gap: 6px; font-size: 17px; text-align: right; }
+.footer-contacts { display: flex; flex-direction: column; gap: 2px; font-size: 17px; text-align: right; }
 .footer-contacts span { color: #a2978a; }
-.footer-word { display: flex; align-items: center; gap: 2.2vw; width: fit-content; margin-top: clamp(48px, 7vw, 112px); font: 500 clamp(44px, 11vw, 190px)/.8 var(--font-display); letter-spacing: -.06em; white-space: nowrap; transition: color .5s ease; }
+.footer-word { display: flex; align-items: center; gap: 2.2vw; width: fit-content; margin-top: clamp(28px, 3.5vw, 60px); font: 500 clamp(44px, 11vw, 190px)/.8 var(--font-display); letter-spacing: -.06em; white-space: nowrap; transition: color .5s ease; }
 .footer-word img { width: .78em; height: auto; }
 .footer-word:hover { color: var(--em-red-bright); }
-.footer-bottom { align-items: center; display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 24px 0 max(24px, env(safe-area-inset-bottom)); margin-top: clamp(28px, 3vw, 44px); border-top: 1px solid rgba(245, 243, 239, .14); font-size: 14px; color: #a2978a; }
+.footer-bottom { align-items: center; display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 16px 0 max(16px, env(safe-area-inset-bottom)); margin-top: clamp(20px, 2.2vw, 32px); border-top: 1px solid rgba(245, 243, 239, .14); font-size: 14px; color: #a2978a; }
 .footer-legal { display: flex; gap: 20px; }
 .footer-legal a { color: #a2978a; min-height: 32px; display: inline-flex; align-items: center; }
 .footer-legal a:hover { color: #f5f3ef; }
