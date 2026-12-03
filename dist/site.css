@@ -497,7 +497,7 @@ html.em-menu-open { overflow: hidden; }
 .em-menu__slide { position: absolute; inset: 0; background: var(--c, transparent); opacity: 0; transform: scale(1.06); transition: opacity .55s ease, transform 1.2s var(--em-ease); }
 .em-menu__slide.is-on { opacity: 1; transform: none; }
 .em-menu__slide > img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.em-menu__slide.is-mark > img { object-fit: contain; transform: scale(1.12); }
+.em-menu__slide.is-mark > img { object-fit: contain; object-position: left center; }
 .em-menu__brand-logo { position: absolute; left: 14px; bottom: 14px; display: grid; place-items: center; height: 58px; min-width: 116px; max-width: calc(100% - 28px); padding: 10px 16px; box-sizing: border-box; background: #fff; border-radius: 14px; color: #15120f; box-shadow: 0 0 0 4px var(--c, #fff); }
 .em-menu__brand-logo img { max-height: 36px; max-width: 150px; width: auto; height: auto; object-fit: contain; }
 .em-menu__brand-logo b { font: 500 18px/1 var(--font-display); letter-spacing: -.03em; }
