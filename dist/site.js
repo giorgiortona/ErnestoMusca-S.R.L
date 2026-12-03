@@ -324,6 +324,35 @@
     burger.addEventListener('click', function () { openMenu(burger.getAttribute('aria-expanded') !== 'true'); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { openMenu(false); burger.focus(); } });
     $$('a', emMenu).forEach(function (a) { a.addEventListener('click', function () { openMenu(false); }); });
+
+    // su pc: sopra il bottone, una foto per voce che cambia passando sulle scritte (Preventivo resta senza foto)
+    var MENU_PICS = { 'index.html': 'assets/00_hero.webp', 'catalogo.html': 'assets/famiglie/detergenza-4.webp', 'marchi.html': 'assets/famiglie/carta-1.webp', 'index.html#azienda': 'assets/07_magazzino-800.webp' };
+    var menuSide = $('.em-menu__side', emMenu);
+    if (menuSide) {
+      var picsBox = el('div', 'em-menu__pics'), picFor = {};
+      picsBox.setAttribute('aria-hidden', 'true');
+      $$('.em-link', emMenu).forEach(function (a) {
+        var src = MENU_PICS[a.getAttribute('href')]; if (!src) return;
+        var im = new Image(); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = src;
+        picsBox.appendChild(im); picFor[a.getAttribute('href')] = im;
+      });
+      menuSide.insertBefore(picsBox, menuSide.firstChild);
+      var curLink = $('.em-link[aria-current]', emMenu) || $('.em-link', emMenu);
+      var showPic = function (a) {
+        var on = picFor[a.getAttribute('href')];
+        picsBox.classList.toggle('is-empty', !on);
+        $$('img', picsBox).forEach(function (im) { im.classList.toggle('is-on', im === on); });
+      };
+      showPic(curLink);
+      // le foto si caricano appena si apre il menu, così il cambio è immediato
+      burger.addEventListener('click', function () { $$('img', picsBox).forEach(function (im) { im.loading = 'eager'; }); }, { once: true });
+      $$('.em-link', emMenu).forEach(function (a) {
+        var show = function () { showPic(a); };
+        a.addEventListener('mouseenter', show);
+        a.addEventListener('focus', show);
+      });
+      $('.em-menu__links', emMenu).addEventListener('mouseleave', function () { showPic(curLink); });
+    }
   }
 
   /* Telefono: la barra "Richiedi un preventivo" si toglie quando il modulo o il footer sono sullo schermo */

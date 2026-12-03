@@ -492,7 +492,11 @@ html.em-menu-open { overflow: hidden; }
 .em-menu__contacts { display: grid; gap: 6px; font-size: 18px; color: #a2978a; }
 .em-menu__contacts a { color: #f5f3ef; width: fit-content; min-height: 32px; display: inline-flex; align-items: center; }
 .em-menu__contacts a:hover { color: var(--em-red-bright); }
-@media (max-width: 860px) { .em-menu__inner { grid-template-columns: minmax(0, 1fr); align-content: space-between; } .em-link { font-size: clamp(40px, 12vw, 64px); } }
+.em-menu__pics { position: relative; width: clamp(260px, 28vw, 440px); aspect-ratio: 4 / 3; max-height: 42vh; border-radius: 18px; overflow: hidden; background-color: #221e1b; transition: background-color .45s ease; }
+.em-menu__pics.is-empty { background-color: transparent; }
+.em-menu__pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .55s ease, transform 1.2s var(--em-ease); }
+.em-menu__pics img.is-on { opacity: 1; transform: none; }
+@media (max-width: 860px) { .em-menu__inner { grid-template-columns: minmax(0, 1fr); align-content: space-between; } .em-link { font-size: clamp(40px, 12vw, 64px); } .em-menu__pics { display: none; } }
 @media (prefers-reduced-motion: reduce) { .em-menu, .em-link { transition: none; } }
 /* system.css dà a ogni sezione l'altezza dello schermo e il suo padding: il palco dei marchi e la foto dell'azienda no */
 main > section#marchi { height: calc((var(--n) - 1) * 90vh + 100vh); min-height: 0; max-height: none; padding: 0; }
