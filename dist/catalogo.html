@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
 <link rel="stylesheet" href="assets/dimana-chip.css">
-<link rel="stylesheet" href="site.css?v=93">
+<link rel="stylesheet" href="site.css?v=110">
 <script src="assets/backgrounds/backgrounds.js"></script>
 </head>
 <body>
@@ -68,16 +68,12 @@
         <nav class="cx-nav" id="cat-nav" aria-label="Linee del catalogo"></nav>
         <label class="cx-search"><span class="sr-only">Cerca un prodotto</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="cat-search" placeholder="Cerca un prodotto" autocomplete="off">
+          <input type="search" id="cat-search" placeholder="Cerca un prodotto, es. bicchieri" autocomplete="off" enterkeyhint="search">
         </label>
       </div>
       <div class="cx-progress" aria-hidden="true"><i></i></div>
     </div>
-    <div id="cat-lines"></div>
-    <div class="wrap cx-empty" id="cat-empty" role="status" hidden>
-      <p>Nessun prodotto con questo nome.</p>
-      <a class="cx-cta__btn" href="index.html#preventivo">Chiedilo nel preventivo<span aria-hidden="true">→</span></a>
-    </div>
+    <div class="cx-view" id="cx-view"></div>
   </div>
 </main>
 
@@ -107,9 +103,9 @@
   </div>
 </footer>
 
-<script src="data.js?v=90" defer></script>
+<script src="data.js?v=111" defer></script>
 <script src="site.js?v=89" defer></script>
-<script src="catalog.js?v=92" defer></script>
+<script src="catalog.js?v=110" defer></script>
 <script src="assets/dimana-chip.js" defer></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
