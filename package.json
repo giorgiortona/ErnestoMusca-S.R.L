@@ -1,1 +1,13 @@
-{"name":"ernesto-musca","version":"1.0.0","private":true,"scripts":{"dev":"python3 -m http.server 4173 --directory dist","check":"node --check dist/site.js && node --check dist/catalog.js && node --check dist/brands.js && node --check dist/data.js"}}
+{
+  "name": "ernesto-musca",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "python3 -m http.server 4173 --directory dist",
+    "check": "node --check dist/site.js && node --check dist/catalog.js && node --check dist/brands.js && node --check dist/data.js",
+    "build": "esbuild src/hero3d.js --bundle --minify --format=esm --target=es2019 --legal-comments=none --alias:three=./vendor/three/three.module.js --outfile=dist/hero3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

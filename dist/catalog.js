@@ -101,34 +101,20 @@
     });
   });
 
-  /* Lo scroll 3D: p è la posizione nel mazzo (0 = prima famiglia visibile, 1.5 = a metà tra la seconda e la terza).
+  /* La posizione nel mazzo: p (0 = prima famiglia visibile, 1.5 = a metà tra la seconda e la terza).
      La scheda davanti (d = 0) è piatta; quelle dopo (d > 0) aspettano dietro, più piccole, più in alto e più scure;
      quella appena letta (d < 0) si ribalta all'indietro e sale via. */
   var ease = function (t) { return t * t * (3 - 2 * t); };
   function render(v) {
+    // dissolvenza: la foto della famiglia in lettura è piena, le altre svaniscono; nessuna rotazione
     v.cards.forEach(function (c, i) {
       var k = v.order.indexOf(i);
       if (k < 0) { c.style.visibility = 'hidden'; return; }
-      var d = k - v.p;
-      if (d < -1.05 || d > 3.6) { c.style.visibility = 'hidden'; return; }
-      c.style.visibility = '';
-      var t, o = 1, dim = 0;
-      if (reduced) { t = 'none'; o = Math.abs(d) < .5 ? 1 : 0; }
-      else if (d < 0) {
-        var q = -d;
-        // all'inizio la scheda si alza e si inclina appena, poi si ribalta e vola via
-        t = 'translate3d(0,' + (-Math.pow(q, 1.6) * 118).toFixed(2) + '%,' + (q * 60).toFixed(1) + 'px) rotateX(' + (q * 34).toFixed(2) + 'deg) rotateZ(' + (-q * 3).toFixed(2) + 'deg) scale(' + (1 - q * .06).toFixed(3) + ')';
-        o = q < .65 ? 1 : Math.max(0, 1 - (q - .65) / .35);
-      } else {
-        t = 'translate3d(0,' + (-d * 6.5).toFixed(2) + '%,' + (-d * 150).toFixed(1) + 'px) rotateX(' + (d * 3).toFixed(2) + 'deg)';
-        o = d > 2.6 ? Math.max(0, 3.6 - d) : 1;
-        dim = Math.min(.55, d * .2);
-      }
-      c.style.transform = t; c.style.opacity = o.toFixed(3);
+      var d = Math.abs(k - v.p);
+      c.style.visibility = d > 1.2 ? 'hidden' : '';
+      c.style.opacity = reduced ? (d < .5 ? 1 : 0) : Math.max(0, 1 - d * 1.6).toFixed(3);
+      c.style.transform = reduced ? 'none' : 'scale(' + (1 + Math.min(1, d) * .04).toFixed(3) + ')';
       c.style.zIndex = String(1000 - Math.round(d * 100));
-      c.style.setProperty('--dim', dim.toFixed(3));
-      // dentro la scheda davanti la foto scorre appena, così resta viva anche mentre si legge
-      c.style.setProperty('--py', (Math.max(-1, Math.min(1, d)) * 8).toFixed(2) + '%');
     });
     var cur = v.order[Math.max(0, Math.min(v.order.length - 1, Math.round(v.p)))];
     if (cur != null && cur !== v.cur) {
@@ -171,18 +157,7 @@
   }
   /* Su tablet e telefono: ogni famiglia ha la sua foto sotto il nome; scorrendo si raddrizza e si avvicina,
      come una scheda che arriva in primo piano, e la foto dentro scorre appena. */
-  function phonePhotos() {
-    var vh = innerHeight;
-    [].forEach.call(linesBox.querySelectorAll('.family:not([hidden]) .family-photo'), function (fig) {
-      var r = fig.getBoundingClientRect();
-      if (r.bottom < -50 || r.top > vh + 50) return;
-      var t = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh * .75)));
-      if (reduced) t = 0;
-      fig.style.transform = 'perspective(900px) rotateX(' + (t * 16).toFixed(2) + 'deg) scale(' + (1 - Math.abs(t) * .07).toFixed(3) + ')';
-      fig.style.opacity = (1 - Math.max(0, Math.abs(t) - .55) * 1.2).toFixed(3);
-      fig.style.setProperty('--py', (t * 7).toFixed(2) + '%');
-    });
-  }
+  function phonePhotos() {}
   function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
   function syncOrder() { views.forEach(function (v) { v.order = v.fams.filter(function (el) { return !el.hidden; }).map(function (el) { return +el.dataset.fam; }); }); }
   syncOrder();

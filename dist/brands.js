@@ -5,12 +5,19 @@
   var list = document.getElementById('brand-list');
   if (!data || !util || !list) return;
   var esc = util.esc;
+  var inkOn = function (hex) {
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .3 ? '#15120f' : '#ffffff';
+  };
 
   data.brands.forEach(function (b) {
     var row = document.createElement('article');
     row.className = 'brand-row'; row.id = 'marchio-' + b.id;
+    row.style.setProperty('--c', b.color || '#15120f');
+    row.style.setProperty('--i', inkOn(b.color || '#15120f'));
     var lines = data.lines.filter(function (l) { return b.lines.indexOf(l.id) >= 0; });
     row.innerHTML =
+      '<p class="brand-name-big" aria-hidden="true">' + esc(b.name) + '</p>' +
       '<div><span class="brand-row-logo">' + (b.logo ? '<img src="' + b.logo + '" alt="Logo ' + esc(b.name) + '" loading="lazy">' : '<span class="brand-wordmark">' + esc(b.name) + '</span>') + '</span>' +
       '<h3 class="sr-only">' + esc(b.name) + '</h3><span class="full-name">' + esc(b.full) + '</span></div>' +
       '<p>' + esc(b.text) + '</p>' +

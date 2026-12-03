@@ -15,35 +15,23 @@
 <meta name="site-kind" content="other">
 <meta name="page-type" content="service">
 <link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
 <link rel="stylesheet" href="assets/dimana-chip.css">
-<link rel="stylesheet" href="site.css?v=76">
-<script>(function(){try{var d=document.documentElement,n=performance.getEntriesByType('navigation')[0],r=document.referrer,s=false;try{s=!!r&&new URL(r).origin===location.origin}catch(e){}if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(/[?&]intro\b/.test(location.search)||(n&&n.type==='reload')||!s))d.classList.add('em-intro')}catch(e){}})()</script>
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
+<link rel="stylesheet" href="site.css?v=85">
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
 <link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
-<link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<noscript><style>.h3d-copy{--c1:1!important}.h3d-cue{display:none}</style></noscript>
 </head>
 <body>
-<!-- type: service (site-kind other)
-     deal: hero photo (sostituito dall'hero 3D esistente, su richiesta del cliente), nav nav-centre + tone,
-           close close-type, footer footer-dark, rhythm space, buttons block, mark: il marchio del cliente
-     palette: i colori del marchio (carta #f5f1ea, inchiostro #15120f, rosso #c52d25)
-     type: Instrument Serif / Hanken Grotesk, serviti dal sito
-     moments: word-highlight (#metodo), picture-develops (#azienda) -->
+<!-- Home: hero 3D (richiesto dal cliente), le sei linee in schede che scorrono al clic, una frase, i dieci marchi
+     ognuno con il suo colore, l'azienda, il preventivo. Tipografia: Hanken Grotesk, grande e asciutta. -->
 
 <header class="nav nav--tone em-nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Vai al contenuto</a>
-    <a class="nav__logo" href="#top"><img src="assets/mark.svg" alt="" width="34" height="35">Ernesto Musca</a>
+    <a class="nav__logo" href="index.html"><img src="assets/mark.svg" alt="" width="34" height="35">Ernesto Musca</a>
     <div class="nav__actions"><a class="btn btn--primary" href="index.html#preventivo">Richiedi un preventivo</a></div>
     <button class="em-burger" type="button" aria-expanded="false" aria-controls="em-menu" aria-label="Apri il menu"><span class="em-burger__label">Menu</span><span class="em-burger__lines" aria-hidden="true"><i></i><i></i></span></button>
   </div>
@@ -52,14 +40,14 @@
 <div class="em-menu" id="em-menu" hidden>
   <div class="wrap em-menu__inner">
     <nav class="em-menu__links" aria-label="Menu">
-      <a class="em-link" href="index.html" data-desc="Il punto di partenza: chi siamo, cosa forniamo, come richiedere un preventivo." aria-current="page"><span class="em-link__roll"><span class="em-link__a">Home</span><span class="em-link__b" aria-hidden="true">Home</span></span></a>
-      <a class="em-link" href="catalogo.html" data-desc="301 prodotti in sei linee, dalla detergenza agli imballaggi, famiglia per famiglia."><span class="em-link__roll"><span class="em-link__a">Catalogo</span><span class="em-link__b" aria-hidden="true">Catalogo</span></span></a>
-      <a class="em-link" href="marchi.html" data-desc="I dieci produttori che distribuiamo, con le linee in cui li trovi."><span class="em-link__roll"><span class="em-link__a">Marchi</span><span class="em-link__b" aria-hidden="true">Marchi</span></span></a>
-      <a class="em-link" href="index.html#azienda" data-desc="Un fornitore di Galatone al servizio di bar, ristoranti e hotel."><span class="em-link__roll"><span class="em-link__a">Azienda</span><span class="em-link__b" aria-hidden="true">Azienda</span></span></a>
-      <a class="em-link" href="index.html#preventivo" data-desc="Scrivici cosa ti serve: rispondiamo con disponibilità, formati e prezzi."><span class="em-link__roll"><span class="em-link__a">Preventivo</span><span class="em-link__b" aria-hidden="true">Preventivo</span></span></a>
+      <a class="em-link" href="index.html" aria-current="page">Home</a>
+      <a class="em-link" href="catalogo.html">Catalogo</a>
+      <a class="em-link" href="marchi.html">Marchi</a>
+      <a class="em-link" href="index.html#azienda">Azienda</a>
+      <a class="em-link" href="index.html#preventivo">Preventivo</a>
     </nav>
     <aside class="em-menu__side">
-      <p class="em-menu__desc" aria-live="polite">301 prodotti in sei linee, dalla detergenza agli imballaggi, famiglia per famiglia.</p>
+      <a class="btn btn--primary" href="index.html#preventivo">Richiedi un preventivo</a>
       <div class="em-menu__contacts">
         <a href="tel:+393246029841">324 602 9841</a>
         <a href="mailto:info@ernestomusca.com">info@ernestomusca.com</a>
@@ -71,77 +59,71 @@
 
 <main id="top">
 
-  <!-- HERO: la scena 3D guidata dallo scroll, mantenuta com'era -->
+  <!-- HERO: la scena 3D guidata dallo scroll -->
   <section class="section--hero" id="hero" aria-labelledby="hero-h">
     <div class="h3d-sticky">
       <canvas class="hero-canvas" aria-hidden="true"></canvas>
       <div class="h3d-glow" aria-hidden="true"></div>
       <div class="h3d-copy wrap">
         <h1 id="hero-h" class="h3d-title">
-          <span class="h3d-ln"><span>Tutto il necessario,</span></span>
-          <span class="h3d-ln"><span><em>sempre con te.</em></span></span>
+          <span class="h3d-ln"><span>Forniture per</span></span>
+          <span class="h3d-ln"><span class="is-red">chi accoglie.</span></span>
         </h1>
-        <p class="h3d-sub">Forniture professionali per bar, ristoranti e hotel: detergenza, carta, monouso, attrezzature e imballaggi di dieci marchi, da un solo fornitore a Galatone (LE).</p>
+        <p class="h3d-sub">Detergenza, carta, monouso e imballaggi per bar, ristoranti e hotel.</p>
         <div class="btn-row h3d-cta">
           <a class="btn btn--primary" href="#preventivo">Richiedi un preventivo</a>
           <a class="btn btn--secondary" href="catalogo.html">Sfoglia il catalogo</a>
         </div>
       </div>
       <div class="h3d-second wrap" aria-hidden="true">
-        <p>Sei linee.<br>Dieci marchi.<br><em>Un solo riferimento.</em></p>
+        <p>Sei linee.<br>Dieci marchi.<br><span class="is-red">Un solo fornitore.</span></p>
       </div>
-      <div class="h3d-cue" aria-hidden="true"><span></span></div>
+      <div class="h3d-cue" aria-hidden="true"><span>Scorri</span><i></i></div>
     </div>
   </section>
 
-  <!-- CATALOGO: il rimando al catalogo completo -->
-  <section class="section catalog-cta" id="linee" aria-labelledby="linee-h">
-    <div class="wrap">
-      <div class="catalog-cta__grid">
-        <div class="catalog-cta__copy">
-          <h2 id="linee-h">Il catalogo di Ernesto Musca</h2>
-          <p class="t-lead">301 prodotti in sei linee, dalla detergenza professionale agli imballaggi. Sfogliali famiglia per famiglia, con foto e formati, e chiedi un preventivo su quello che ti serve.</p>
-          <a class="btn btn--primary" href="catalogo.html">Sfoglia il catalogo</a>
-        </div>
-        <a class="catalog-cta__deck" href="catalogo.html" aria-label="Apri il catalogo">
-          <span class="catalog-cta__card"><img src="assets/famiglie/imballaggi-1.webp" alt="" width="1000" height="1250" loading="lazy"></span>
-          <span class="catalog-cta__card"><img src="assets/famiglie/carta-1.webp" alt="" width="1000" height="1250" loading="lazy"></span>
-          <span class="catalog-cta__card"><img src="assets/famiglie/detergenza-4.webp" alt="" width="1000" height="1250" loading="lazy"></span>
-        </a>
+  <!-- LINEE: sei schede grandi; il clic su una scheda la fa scorrere alla successiva -->
+  <section class="lx" id="linee" aria-labelledby="linee-h" aria-roledescription="carosello">
+    <div class="wrap lx-head">
+      <h2 id="linee-h">Sei linee di prodotto</h2>
+      <div class="lx-ctrl">
+        <span class="lx-count" aria-live="polite"><b>01</b> / 06</span>
+        <button class="lx-btn" type="button" data-dir="-1" aria-label="Linea precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button class="lx-btn" type="button" data-dir="1" aria-label="Linea successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
+    </div>
+    <div class="lx-stage">
+      <ol class="lx-track" id="lx-track"></ol>
+    </div>
+    <div class="wrap lx-foot">
+      <p class="lx-lead" id="lx-lead"></p>
+      <a class="btn btn--secondary" href="catalogo.html" id="lx-link">Vedi nel catalogo</a>
     </div>
   </section>
 
-  <!-- METODO: una frase sola su fondo scuro, che si accende parola per parola (word-highlight) -->
+  <!-- METODO: una sola frase, che si accende parola per parola -->
   <section class="section statement ground-inverse" id="metodo" data-moment="word-highlight" aria-label="Come lavoriamo">
     <div class="wrap">
-      <p class="mo-wh__text">Un bar, una pizzeria o un hotel comprano detersivi, carta, guanti e scatole da fornitori diversi. Noi li riuniamo in un solo ordine, con <strong>una sola persona</strong> che conosce la tua attività.</p>
+      <p class="mo-wh__text">Un solo fornitore, un solo ordine e <strong>una persona</strong> che conosce la tua attività.</p>
     </div>
   </section>
 
-  <!-- MARCHI: dieci card, al passaggio il logo prende colore e compare la specialità -->
-  <section class="section" id="marchi" aria-labelledby="marchi-h">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <div><h2 id="marchi-h">I marchi che distribuiamo</h2><p class="t-lead">Produttori italiani e gruppi internazionali di detergenza, carta, monouso e packaging.</p></div>
-        <a class="link" href="marchi.html">Vedi i dieci marchi</a>
-      </div>
-      <div class="brand-grid" id="brand-grid"></div>
+  <!-- MARCHI: un parallelepipedo a tutto schermo; ogni faccia è un marchio con il suo colore,
+       scorrendo il solido ruota e dal basso sale il marchio successivo -->
+  <section class="bx" id="marchi" aria-labelledby="marchi-h">
+    <h2 id="marchi-h" class="sr-only">I marchi partner</h2>
+    <div class="bx-sticky">
+      <div class="bx-scene"><div class="bx-prism" id="bx-prism"></div></div>
+      <div class="bx-progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
-  <!-- AZIENDA: il titolo largo, poi il testo accanto alla fotografia che si sviluppa (picture-develops) -->
-  <section class="section" id="azienda" aria-labelledby="azienda-h">
-    <div class="wrap">
-      <h2 id="azienda-h">Un fornitore di Galatone, dalla ristorazione in poi</h2>
-      <div class="grid grid--top about-grid">
-        <div class="span-5 stack-5">
-          <p class="t-lead">Ernesto Musca S.r.l. ha sede a Galatone, in provincia di Lecce. Nata al servizio della ristorazione, oggi riunisce in un’unica offerta detergenza professionale, carta, monouso, attrezzature e imballaggi.</p>
-          <p class="t-lead">Per disponibilità, formati e riordini parli con Filippo, senza intermediari.</p>
-          <p><a class="link" href="catalogo.html">Sfoglia il catalogo</a></p>
-        </div>
-        <figure class="develop span-7 start-6" data-moment="picture-develops"><img src="assets/07_magazzino.webp" alt="Corsia di magazzino con scaffali alti pieni di scatole" width="2000" height="1131" loading="lazy" data-source="client" data-subject="magazzino"></figure>
-      </div>
+  <!-- AZIENDA: la foto del magazzino a tutta larghezza, il testo sopra -->
+  <section class="az" id="azienda" aria-labelledby="azienda-h">
+    <figure class="az-pic"><img src="assets/07_magazzino.webp?v=3" srcset="assets/07_magazzino-800.webp 800w, assets/07_magazzino-1280.webp 1280w, assets/07_magazzino.webp?v=3 1920w" sizes="100vw" alt="Magazzino con pallet di merce illuminato dalla luce del portone" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+    <div class="wrap az-copy">
+      <h2 id="azienda-h">Da Galatone, per bar, ristoranti e hotel.</h2>
+      <p>Ernesto Musca S.r.l. riunisce detergenza, carta, monouso, attrezzature e imballaggi in un’unica offerta. Per ordini e riordini parli direttamente con Filippo.</p>
     </div>
   </section>
 
@@ -151,17 +133,16 @@
       <div class="contact-grid">
         <div class="contact-copy">
           <h2 id="preventivo-h">Richiedi un preventivo</h2>
-          <p class="t-lead">Scrivi cosa ti serve e in che quantità: ti rispondiamo con disponibilità, formati e prezzi. Di solito in giornata.</p>
+          <p class="t-lead">Scrivi cosa ti serve e in che quantità. Di solito rispondiamo in giornata.</p>
           <div class="contact-links">
             <a href="mailto:info@ernestomusca.com" data-panel="email" aria-controls="request-form" class="is-active"><small>Email</small>info@ernestomusca.com</a>
-            <a href="tel:+393246029841" data-panel="whatsapp" aria-controls="panel-whatsapp"><small>Telefono e WhatsApp, Filippo</small>324 602 9841</a>
+            <a href="tel:+393246029841" data-panel="whatsapp" aria-controls="panel-whatsapp"><small>Telefono e WhatsApp</small>324 602 9841</a>
           </div>
         </div>
         <div class="contact-panels" data-active="email">
           <div class="wa-panel" id="panel-whatsapp" aria-hidden="true">
-            <p class="wa-kicker"><span class="wa-dot"></span>Filippo, di solito risponde in giornata</p>
             <h3 class="wa-title">Scrivici su WhatsApp</h3>
-            <p class="wa-text">Un messaggio veloce per disponibilità, prezzi o un riordino: ti risponde direttamente Filippo.</p>
+            <p class="wa-text">Per disponibilità, prezzi o un riordino ti risponde direttamente Filippo.</p>
             <div class="wa-actions">
               <a class="btn btn--primary btn-wa" href="https://wa.me/393246029841?text=Buongiorno%20Filippo%2C%20vorrei%20informazioni%20su%20" target="_blank" rel="noopener" tabindex="-1">Apri la chat su WhatsApp</a>
               <a class="wa-call" href="tel:+393246029841" tabindex="-1">oppure chiama il 324 602 9841</a>
@@ -182,7 +163,7 @@
               <p class="field__error" id="f-msg-err" hidden>Scrivi quali prodotti ti servono.</p></div>
             <div class="btn-row"><button class="btn btn--primary" type="submit">Richiedi un preventivo</button></div>
             <p class="form__status" role="status" data-form-status></p>
-            <p class="t-small">Si apre la tua app email con la richiesta già compilata. Il sito non salva alcun dato: <a href="privacy.html" style="text-decoration: underline; text-underline-offset: 3px">privacy policy</a>.</p>
+            <p class="t-small">Si apre la tua app email con la richiesta già compilata. Il sito non salva alcun dato: <a href="privacy.html" class="u-link">privacy policy</a>.</p>
           </form>
         </div>
       </div>
@@ -193,11 +174,8 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-top">
-      <p class="footer-claim">Tutto il necessario,<br><em>sempre con te.</em></p>
-      <div class="footer-cols">
-        <div><h3>Esplora</h3><a href="index.html#linee">Le sei linee</a><a href="catalogo.html">Catalogo</a><a href="marchi.html">Marchi partner</a><a href="index.html#azienda">Azienda</a></div>
-        <div><h3>Contatti</h3><a href="tel:+393246029841">324 602 9841</a><a href="mailto:info@ernestomusca.com">info@ernestomusca.com</a><a href="index.html#preventivo">Richiedi un preventivo</a><span>Galatone (LE)</span></div>
-      </div>
+      <nav class="footer-nav" aria-label="Pagine"><a href="catalogo.html">Catalogo</a><a href="marchi.html">Marchi</a><a href="index.html#azienda">Azienda</a><a href="index.html#preventivo">Preventivo</a></nav>
+      <div class="footer-contacts"><a href="tel:+393246029841">324 602 9841</a><a href="mailto:info@ernestomusca.com">info@ernestomusca.com</a><span>Galatone (LE)</span></div>
     </div>
     <a class="footer-word" href="#top" aria-label="Ernesto Musca, torna in cima"><img src="assets/mark.svg" alt="" width="120" height="124"><span>Ernesto Musca</span></a>
     <div class="footer-bottom"><span>© 2026 Ernesto Musca S.r.l. · I marchi citati appartengono ai rispettivi titolari.</span>
@@ -223,12 +201,11 @@
   <a class="btn btn--primary" href="#preventivo">Richiedi un preventivo</a>
 </nav>
 
-<script src="data.js?v=76" defer></script>
-<script src="site.js?v=76" defer></script>
+<script src="data.js?v=83" defer></script>
+<script src="site.js?v=86" defer></script>
 <script src="assets/dimana-chip.js" defer></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="hero3d.js?v=76"></script>
+<script type="module" src="hero3d.js?v=83"></script>
 </body>
 </html>

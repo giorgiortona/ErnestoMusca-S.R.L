@@ -1,12 +1,13 @@
 /* Ernesto Musca — dati condivisi: le linee con le famiglie e i prodotti, e i marchi partner.
    I prodotti sono esclusivamente quelli dell’inventario Ernesto Musca S.r.l. (preventivo n. 43 del 17/11/2026).
-   Le informazioni sui marchi provengono da fonti pubbliche (siti ufficiali, schede aziendali). */
+   Le informazioni sui marchi provengono da fonti pubbliche (siti ufficiali, schede aziendali).
+   color: il colore principale del logo (Bibo e Imballaggi Alimentari non hanno un logo nel sito: colore scelto da noi). */
 window.EM = {
   lines: [
     {
       id: 'detergenza', n: '01', title: 'Detergenza professionale', short: 'Detergenza',
       lead: 'Lavastoviglie, brillantanti, pavimenti, bagno e igienizzanti per cucine.',
-      image: 'assets/01_detergenza.webp',
+      image: 'assets/01_detergenza.webp?v=3',
       families: [
         { name: 'Lavastoviglie', items: ['Sale per addolcitori Depurel in cristalli, sacco da 25 kg', 'Tecnet Lavservice, disincrostante rapido fortemente acido, tanica', 'Top Matic Hydro, detergente lavastoviglie per acque dure, 4 × 5 l', 'Detersivo concentrato e sanificante al limone con antischiuma, per tutti i tipi di acque, 2 × 6 kg', 'Tecnet Basic 14, tanica', 'Tecnet Basic Risto, tanica', 'CS Matic Det', 'CS Matic Durex'], image: 'assets/famiglie/detergenza-0.webp', brands: [] },
         { name: 'Brillantanti', items: ['Clear Dry HDP Plus, 2 × 5 l', 'Brillantante concentrato al limone con antischiuma e anticalcare, per tutti i tipi di acque, 2 × 5 kg', 'Tecnet Bluebril', 'Relavit Rinse H Ultra, 10 l'], image: 'assets/famiglie/detergenza-1.webp', brands: [] },
@@ -23,7 +24,7 @@ window.EM = {
     {
       id: 'carta', n: '02', title: 'Carta e tovagliato', short: 'Carta',
       lead: 'Bobine, carta igienica, asciugamani, tovaglioli e tovaglie.',
-      image: 'assets/02_carta.webp',
+      image: 'assets/02_carta.webp?v=4',
       families: [
         { name: 'Bobine', items: ['Rotolo puliasciugatutto 2 veli Taka ricamo, Zeus 1100', 'Rotolo puliasciugatutto pura cellulosa 3 veli Gold, Zeus 1102', 'Rotolo puliasciugatutto 2 veli avana goffrato, Era 500', 'Rotolo puliasciugatutto 2 veli Taka, Zeus 1100 Light', 'Rotolone 370 Airland'], image: 'assets/famiglie/carta-0.webp', brands: [] },
         { name: 'Carta igienica', items: ['Bulky maxi jumbo 2 veli, 320 m, 6 rotoli', 'Confort mini jumbo, 12 rotoli', 'Bulky fascettata 2 veli, 150 strappi, 96 rotoli', 'Tissue Flower fascettata, 180 m, 4 rotoli', 'Stream, 4 rotoli', 'Tork SmartOne 2 veli, 6 rotoli'], image: 'assets/famiglie/carta-1.webp', brands: [] },
@@ -75,7 +76,7 @@ window.EM = {
     {
       id: 'imballaggi', n: '06', title: 'Imballaggi, sacchi e pellicole', short: 'Imballaggi',
       lead: 'Scatole per pizza e dolci, sacchetti, pellicole e sottovuoto.',
-      image: 'assets/06_imballaggi.webp',
+      image: 'assets/06_imballaggi.webp?v=4',
       families: [
         { name: 'Scatole per pizza', items: ['Scatola portapizza 33 × 33 × 3,5', 'Cubo portapizza 31', 'Cubo portapizza 33', 'Cubo portapizza 33 avana', 'Scatola portapizza 40 × 60', 'Scatole portapizza personalizzate'], image: 'assets/famiglie/imballaggi-0.webp', brands: [] },
         { name: 'Pasticceria', items: ['Pirottini in carta marrone tondi n. 6, 2000 pezzi', 'Pirottini in carta marrone tondi n. 8, 2000 pezzi', 'Pirottini in carta marrone tondi n. 9, 2000 pezzi', 'Vassoi Zero Pap bianchi', 'Vassoio Top Quality oro', 'Vassoio Top Quality bianco', 'Base B-Bijoux cannetté avana per scatole porta torte', 'Scatola colomba, anche personalizzata', 'Scatola panettone, anche personalizzata'], image: 'assets/famiglie/imballaggi-1.webp', brands: [] },
@@ -90,34 +91,34 @@ window.EM = {
     }
   ],
   brands: [
-    { id: 'bettari', logo: 'assets/brands/bettari.png', name: 'Bettari', full: 'Bettari Detergenti S.r.l.', place: 'Poncarale (BS)', since: '1963', lines: ['detergenza'],
+    { id: 'bettari', color: '#00918e', what: 'Detergenza professionale', photo: 'assets/famiglie/detergenza-2.webp', logo: 'assets/brands/bettari.png', name: 'Bettari', full: 'Bettari Detergenti S.r.l.', place: 'Poncarale (BS)', since: '1963', lines: ['detergenza'],
       text: 'Detergenza professionale italiana con le linee Tecnet, Solaris, Enerfor, Poket e GEA Ecolabel, per ristorazione, ambienti e lavanderia.',
       tags: ['Lavastoviglie', 'Sgrassanti', 'Ambienti', 'Ecolabel', 'Lavanderia', 'PMC'] },
-    { id: 'christeyns', logo: 'assets/brands/christeyns.png', name: 'Christeyns', full: 'Christeyns Italia S.r.l.', place: 'Pessano con Bornago (MI)', since: 'Gruppo belga', lines: ['detergenza', 'attrezzature'],
+    { id: 'christeyns', color: '#00488f', what: 'Igiene e lavaggio professionale', photo: 'assets/famiglie/attrezzature-2.webp', logo: 'assets/brands/christeyns.png', name: 'Christeyns', full: 'Christeyns Italia S.r.l.', place: 'Pessano con Bornago (MI)', since: 'Gruppo belga', lines: ['detergenza', 'attrezzature'],
       text: 'Gruppo internazionale dell’igiene professionale: detergenti, sistemi di dosaggio e monitoraggio per cucine, lavanderie e pulizia degli ambienti.',
       tags: ['Lavaggio stoviglie', 'Lavanderia', 'Dosaggio', 'Hotel e ristoranti'] },
-    { id: 'foscart', logo: 'assets/brands/foscart.svg', name: 'Foscart', full: 'Foscart S.r.l.', place: 'Bassano del Grappa (VI)', since: 'Tissue', lines: ['carta'],
+    { id: 'foscart', color: '#d6001c', what: 'Carta tissue', photo: 'assets/famiglie/carta-0.webp', logo: 'assets/brands/foscart.svg', name: 'Foscart', full: 'Foscart S.r.l.', place: 'Bassano del Grappa (VI)', since: 'Tissue', lines: ['carta'],
       text: 'Produzione di articoli igienico-sanitari e per uso domestico in carta e ovatta di cellulosa.',
       tags: ['Carta igienica', 'Asciugamani', 'Bobine'] },
-    { id: 'okay', logo: 'assets/brands/okay.png', name: 'Okay', full: 'Okay S.r.l. — Manifattura Carta', place: 'Talamona (SO)', since: '1969', lines: ['carta', 'food'],
+    { id: 'okay', color: '#e8231f', what: 'La tavola in carta', photo: 'assets/famiglie/carta-4.webp', logo: 'assets/brands/okay.png', name: 'Okay', full: 'Okay S.r.l. — Manifattura Carta', place: 'Talamona (SO)', since: '1969', lines: ['carta', 'food'],
       text: 'Manifattura italiana della tavola in carta: tovaglioli, tovaglie, tovagliette e runner in carta, ovatta e airlaid, anche personalizzati.',
       tags: ['Tovaglioli', 'Tovaglie', 'Runner', 'Portaposate', 'Green'] },
-    { id: 'leone', logo: 'assets/brands/leone.png', name: 'Leone', full: 'Leone S.r.l.', place: 'Lugo (RA)', since: 'Ho.Re.Ca.', lines: ['monouso', 'food'],
+    { id: 'leone', color: '#b3161b', what: 'Monouso per Ho.Re.Ca.', photo: 'assets/famiglie/monouso-6.webp', logo: 'assets/brands/leone.png', name: 'Leone', full: 'Leone S.r.l.', place: 'Lugo (RA)', since: 'Ho.Re.Ca.', lines: ['monouso', 'food'],
       text: 'Monouso e accessori per hotel, ristoranti e bar, con la linea compostabile Cuoreverde, gli accessori TopCatering e la linea cortesia.',
       tags: ['Cuoreverde', 'TopCatering', 'Finger food', 'Linea cortesia'] },
-    { id: 'bibo', name: 'Bibo', full: 'Bibo Italia S.p.A.', place: 'Stoviglie monouso', since: '50+ anni', lines: ['monouso', 'food'],
+    { id: 'bibo', color: '#a8743f', what: 'Stoviglie monouso', photo: 'assets/famiglie/monouso-4.webp', name: 'Bibo', full: 'Bibo Italia S.p.A.', place: 'Stoviglie monouso', since: '50+ anni', lines: ['monouso', 'food'],
       text: 'Storico marchio italiano di stoviglie monouso, con la linea Natural Bibo compostabile certificata EN 13432.',
       tags: ['Piatti', 'Bicchieri', 'Posate', 'Natural Bibo'] },
-    { id: 'cuki', logo: 'assets/brands/cuki.png', name: 'Cuki Cofresco', full: 'Cuki Cofresco S.r.l.', place: 'Volpiano (TO)', since: 'Cuki Professional', lines: ['food', 'imballaggi'],
+    { id: 'cuki', color: '#005f92', what: 'Conservazione degli alimenti', photo: 'assets/famiglie/food-2.webp', logo: 'assets/brands/cuki.png', name: 'Cuki Cofresco', full: 'Cuki Cofresco S.r.l.', place: 'Volpiano (TO)', since: 'Cuki Professional', lines: ['food', 'imballaggi'],
       text: 'Riferimento italiano nella conservazione degli alimenti. Con Cuki Professional: contenitori in alluminio, plastica e cartone per Ho.Re.Ca. e industria alimentare.',
       tags: ['Alluminio', 'Smoothwall', 'Film', 'Sacchi'] },
-    { id: 'novaservice', logo: 'assets/brands/novaservice.svg', name: 'Novaservice', full: 'Novaservice S.r.l. — Gruppo Novacart', place: 'Ciampino (RM)', since: 'Gruppo Novacart', lines: ['imballaggi', 'food'],
+    { id: 'novaservice', color: '#79c032', what: 'Carta per pasticceria', photo: 'assets/famiglie/imballaggi-1.webp', logo: 'assets/brands/novaservice.svg', name: 'Novaservice', full: 'Novaservice S.r.l. — Gruppo Novacart', place: 'Ciampino (RM)', since: 'Gruppo Novacart', lines: ['imballaggi', 'food'],
       text: 'Distribuzione degli articoli in carta per uso alimentare del gruppo Novacart, riferimento internazionale per la pasticceria.',
       tags: ['Pirottini', 'Stampi da forno', 'Vassoi', 'Pizzi'] },
-    { id: 'imballaggi-alimentari', name: 'Imballaggi Alimentari', full: 'Imballaggi Alimentari S.r.l.', place: 'Sinalunga (SI)', since: '1997', lines: ['imballaggi'],
+    { id: 'imballaggi-alimentari', color: '#2b2622', what: 'Packaging per alimenti', photo: 'assets/famiglie/imballaggi-0.webp', name: 'Imballaggi Alimentari', full: 'Imballaggi Alimentari S.r.l.', place: 'Sinalunga (SI)', since: '1997', lines: ['imballaggi'],
       text: 'Packaging per alimenti, non-food e regalo, con una lunga esperienza nelle scatole per pasticceria.',
       tags: ['Scatole torte', 'Packaging food', 'Regalo'] },
-    { id: 'siam', logo: 'assets/brands/siam.png', name: 'Siam', full: 'Siam S.r.l.', place: 'Guanti · Imballaggio', since: 'Monouso', lines: ['monouso', 'imballaggi'],
+    { id: 'siam', color: '#1c4a31', what: 'Guanti e imballaggi', photo: 'assets/famiglie/monouso-7.webp', logo: 'assets/brands/siam.png', name: 'Siam', full: 'Siam S.r.l.', place: 'Guanti · Imballaggio', since: 'Monouso', lines: ['monouso', 'imballaggi'],
       text: 'Guanti, imballaggi anche compostabili, monouso e articoli tecnici come nastri adesivi e colle.',
       tags: ['Guanti', 'Imballaggio bio', 'Nastri', 'Party'] }
   ]

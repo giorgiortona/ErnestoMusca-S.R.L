@@ -1,0 +1,7 @@
+Foto da Unsplash (licenza Unsplash: uso gratuito anche commerciale, attribuzione non obbligatoria).
+assets/07_magazzino.webp   https://images.unsplash.com/photo-1741655262435-4890ab9918fa
+assets/01_detergenza.webp  https://images.unsplash.com/photo-1528740561666-dc2479dc08ab
+
+Foto fornite dal cliente/da Dimana (originali orizzontali in src/foto-originali, ritagliate in 4:5 per il sito):
+assets/02_carta.webp       tovaglioli su lino
+assets/06_imballaggi.webp  scatola, busta kraft e film

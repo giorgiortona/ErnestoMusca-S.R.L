@@ -1,4 +1,4 @@
-/* Ernesto Musca — lo script del sito. Menu, hover, validazione del modulo e momenti sono di assets/system.js. */
+/* Ernesto Musca — lo script del sito. Validazione del modulo, barra azioni e momenti sono di assets/system.js. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -8,58 +8,18 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var el = function (tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var brandById = {};
   data.brands.forEach(function (b) { brandById[b.id] = b; });
-  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   window.EMutil = { esc: esc, brandById: brandById };
-  var countItems = function (l) { return l.families.reduce(function (n, f) { return n + f.items.length; }, 0); };
-
-  /* Intro: la scritta del footer su fondo scuro che si riempie di rosso, come al passaggio del mouse, poi il sipario sale.
-     Parte quando si entra nel sito o lo si ricarica (la riga in <head> mette html.em-intro prima del primo fotogramma)
-     e al clic sul logo: in home si rigioca sul posto, dalle altre pagine il sipario copre e porta alla home. */
-  var introOn = false;
-  function playIntro(fromClick) {
-    if (introOn) return; introOn = true;
-    var layer = el('div', 'em-intro__layer' + (fromClick ? ' is-closed' : ''),
-      '<div class="em-intro__word"><img src="assets/mark.svg" alt="" width="120" height="124"><span>Ernesto Musca</span></div>');
-    layer.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(layer);
-    root.classList.add('em-intro', 'has-intro');
-    void layer.offsetWidth;
-    var timers = [], at = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
-    var start = fromClick ? 650 : 80;
-    if (fromClick) { layer.classList.remove('is-closed'); at(650, function () { scrollTo({ top: 0, behavior: 'instant' }); }); }
-    at(start, function () { layer.classList.add('is-in'); });
-    at(start + 650, function () { layer.classList.add('is-lit'); });
-    var lift = function () {
-      timers.forEach(clearTimeout);
-      layer.classList.add('is-in', 'is-lit', 'is-gone');
-      root.classList.remove('em-intro');
-      setTimeout(function () { layer.remove(); root.classList.remove('has-intro'); introOn = false; }, 950);
-    };
-    at(start + 650 + 1500, lift);
-    layer.addEventListener('click', lift);
-    addEventListener('keydown', function k(e) { if (e.key === 'Escape') { removeEventListener('keydown', k); if (introOn) lift(); } });
-  }
-  if (root.classList.contains('em-intro')) {
-    if (/[?&]intro\b/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
-    playIntro(false);
-  }
-  $$('.nav__logo').forEach(function (logo) {
-    logo.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-      var home = /(^|\/)(index\.html)?$/.test(location.pathname);
-      e.preventDefault();
-      var b = $('.em-burger[aria-expanded="true"]'); if (b) b.click();
-      if (reduced) { if (home) scrollTo({ top: 0, behavior: 'instant' }); else location.href = 'index.html'; return; }
-      if (home) { playIntro(true); return; }
-      // dalle altre pagine: il sipario copre, poi la home riparte con l'intro intera
-      var cover = el('div', 'em-intro__layer is-closed');
-      cover.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(cover); void cover.offsetWidth; cover.classList.remove('is-closed');
-      setTimeout(function () { location.href = 'index.html?intro'; }, 700);
-    });
-  });
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  // la versione leggera di una foto: assets/01_detergenza.webp?v=3 → assets/01_detergenza-600.webp?v=3
+  var small = function (src) { return src.replace(/\.webp(\?.*)?$/, '-600.webp$1'); };
+  // testo chiaro o scuro sopra un colore, secondo la sua luminanza
+  var inkOn = function (hex) {
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .3 ? '#15120f' : '#ffffff';
+  };
 
   /* Hero 3D: l'avanzamento dello scroll, esposto come --p per il CSS e per la scena (hero3d.js) */
   var hero = document.getElementById('hero');
@@ -68,134 +28,212 @@
     var r = hero.getBoundingClientRect();
     var p = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
     hero.style.setProperty('--p', p.toFixed(4));
+    // c0: il marchio da solo; c1: il titolo; c2: la seconda frase
+    var s = function (a, b) { return clamp((p - a) / (b - a), 0, 1); };
+    var sm = function (k) { return k * k * (3 - 2 * k); };
+    hero.style.setProperty('--c0', (1 - s(.01, .06)).toFixed(3));
+    hero.style.setProperty('--c1', (sm(s(.16, .28)) * (1 - sm(s(.56, .64)))).toFixed(3));
+    hero.style.setProperty('--c2', (sm(s(.68, .8))).toFixed(3));
     window.EMheroProgress = p;
   }
   if (hero) setTimeout(function () { document.body.classList.add('is-ready'); }, 60);
 
-  /* Linee: card dai dati, scorrimento orizzontale agganciato allo scroll verticale */
-  var linesSection = $('#linee'), track = $('#lines-track'), lineCards = [];
-  if (track) {
-    data.lines.forEach(function (line) {
-      var card = el('a', 'line-card');
-      card.href = 'catalogo.html#' + line.id;
-      card.innerHTML =
-        '<div class="line-media"><img src="' + line.image + '" alt="" width="800" height="1000" loading="lazy"><span class="line-num" aria-hidden="true">' + line.n + '</span></div>' +
-        '<div class="line-body"><h3>' + esc(line.title) + '</h3><p class="line-lead">' + esc(line.lead || '') + '</p>' +
-        '<div class="line-foot"><span class="line-count">' + countItems(line) + ' prodotti · ' + line.families.length + ' famiglie</span>' +
-        '<span class="line-link" aria-hidden="true"><span>→</span></span></div></div>';
-      track.appendChild(card); lineCards.push(card);
+  /* Linee: sei schede grandi in fila. Il clic su una scheda la porta avanti (quella attiva passa alla successiva),
+     le frecce e lo scorrimento col dito fanno lo stesso. Il catalogo si apre solo dal bottone sotto. */
+  var lx = $('#linee'), track = $('#lx-track');
+  if (lx && track && data.lines.length) {
+    var N = data.lines.length, cur = 0;
+    var count = $('.lx-count b', lx), lead = $('#lx-lead'), link = $('#lx-link');
+    data.lines.forEach(function (l, i) {
+      var li = el('li', 'lx-card');
+      li.setAttribute('aria-roledescription', 'scheda');
+      li.setAttribute('aria-label', (i + 1) + ' di ' + N + ': ' + l.title);
+      li.innerHTML = '<button type="button" class="lx-hit" aria-label="' + esc(l.title) + ', mostra la linea successiva">' +
+        '<span class="lx-pic"><img src="' + l.image + '" srcset="' + small(l.image) + ' 600w, ' + l.image + ' 1000w" sizes="(max-width: 760px) 74vw, min(36vw, 46vh)" alt="" width="1000" height="1250" decoding="async"' + (i > 1 ? ' loading="lazy"' : '') + '></span>' +
+        '<span class="lx-title"><span class="lx-n">' + l.n + '</span>' + esc(l.title) + '</span></button>';
+      track.appendChild(li);
     });
-    var total = data.lines.reduce(function (n, l) { return n + countItems(l); }, 0);
-    var end = el('div', 'line-card end');
-    end.innerHTML = '<div><h3>Tutto il catalogo in una pagina</h3><p>' + total + ' prodotti, famiglia per famiglia, con ricerca e filtri.</p></div><a class="btn" href="catalogo.html">Apri il catalogo</a>';
-    track.appendChild(end);
-  }
-  var pinLines = false, trackShift = 0, lineTarget = 0, lineCurrent = 0, lineFrame = 0, lineTime = 0, cardCenters = [];
-  var count = $('.lines-count b'), bar = $('.lines-bar');
-  function paintLines() {
-    track.style.transform = 'translate3d(' + (-lineCurrent).toFixed(2) + 'px,0,0)';
-    var p = trackShift ? lineCurrent / trackShift : 0;
-    if (bar) bar.style.setProperty('--lp', p.toFixed(4));
-    if (count) count.textContent = String(Math.min(data.lines.length, 1 + Math.floor(p * data.lines.length * .999))).padStart(2, '0');
-    lineCards.forEach(function (c, i) {
-      c.style.setProperty('--shift', clamp((cardCenters[i] - lineCurrent - innerWidth / 2) / innerWidth, -1, 1).toFixed(3));
-    });
-  }
-  function animateLines(now) {
-    var dt = lineTime ? Math.min(now - lineTime, 64) : 16;
-    lineTime = now;
-    lineCurrent += (lineTarget - lineCurrent) * (1 - Math.exp(-dt / 75));
-    if (Math.abs(lineTarget - lineCurrent) < .15) lineCurrent = lineTarget;
-    paintLines();
-    if (lineCurrent !== lineTarget) lineFrame = requestAnimationFrame(animateLines);
-    else { lineFrame = 0; lineTime = 0; }
-  }
-  function layoutLines() {
-    if (!linesSection || !track) return;
-    cancelAnimationFrame(lineFrame); lineFrame = 0; lineTime = 0;
-    pinLines = !reduced && innerWidth > 760 && innerHeight > 600;
-    linesSection.classList.toggle('lines-native', !pinLines);
-    track.style.transform = '';
-    if (!pinLines) { linesSection.style.height = ''; return; }
-    trackShift = Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
-    cardCenters = lineCards.map(function (c) { return c.offsetLeft + c.offsetWidth / 2; });
-    linesSection.style.height = (innerHeight + trackShift) + 'px';
-    lineCurrent = lineTarget = clamp(-linesSection.getBoundingClientRect().top, 0, trackShift);
-    paintLines();
-  }
-  function updateLines() {
-    if (!linesSection || !pinLines) return;
-    var r = linesSection.getBoundingClientRect();
-    lineTarget = clamp(-r.top, 0, trackShift);
-    // i salti lunghi (ancore, ricerca nella pagina) si fermano subito invece di far scorrere tutta la fila
-    if (r.top > 0 || r.bottom < innerHeight || Math.abs(lineTarget - lineCurrent) > innerWidth) { lineCurrent = lineTarget; paintLines(); }
-    else if (!lineFrame && lineCurrent !== lineTarget) lineFrame = requestAnimationFrame(animateLines);
-  }
-  // con la tastiera, la card che riceve il focus viene portata in vista
-  if (track) track.addEventListener('focusin', function (e) {
-    if (!pinLines) return;
-    var card = e.target.closest('.line-card');
-    var padL = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-    if (card) scrollTo({ top: scrollY + linesSection.getBoundingClientRect().top + clamp(card.offsetLeft - padL, 0, trackShift), behavior: 'auto' });
-  });
-
-  /* Marchi: dieci card, con le linee in cui il marchio compare */
-  var brandGrid = $('#brand-grid');
-  if (brandGrid) {
-    data.brands.forEach(function (b) {
-      var card = el('a', 'brand-card');
-      card.href = 'marchi.html#marchio-' + b.id;
-      card.innerHTML =
-        '<div class="brand-top"><span>' + esc(b.since) + '</span><span class="brand-dots" aria-hidden="true">' +
-        data.lines.map(function (l) { return '<i class="' + (b.lines.indexOf(l.id) >= 0 ? 'on' : '') + '"></i>'; }).join('') + '</span></div>' +
-        '<div class="brand-logo">' + (b.logo ? '<img src="' + b.logo + '" alt="" loading="lazy">' : '<span class="brand-wordmark" aria-hidden="true">' + esc(b.name) + '</span>') + '</div>' +
-        '<h3 class="brand-name">' + esc(b.name) + '</h3><p class="brand-place">' + esc(b.place) + '</p>';
-      brandGrid.appendChild(card);
-    });
-  }
-
-  /* Menu "Linee": passando su una linea, la scheda a destra mostra la sua foto, il nome e i numeri */
-  var menuCard = $('.nav__menu .menu-card');
-  if (menuCard) {
-    var panel = $('.panel', menuCard), cardTitle = $('.t-card', menuCard), cardLine = $('.t-small', menuCard);
-    var base = { img: $('img', panel), title: cardTitle.textContent, line: cardLine.textContent, href: menuCard.getAttribute('href') };
-    base.img.classList.add('is-on');
-    var pics = {};
-    data.lines.forEach(function (l) {
-      var img = el('img', 'frame__img');
-      img.src = l.image; img.alt = ''; img.loading = 'lazy';
-      panel.appendChild(img); pics[l.id] = img;
-    });
-    var showLine = function (l) {
-      var on = l ? pics[l.id] : base.img;
-      $$('img', panel).forEach(function (i) { i.classList.toggle('is-on', i === on); });
-      cardTitle.textContent = l ? l.title : base.title;
-      cardLine.textContent = l ? countItems(l) + ' prodotti · ' + l.families.length + ' famiglie' : base.line;
-      menuCard.setAttribute('href', l ? 'catalogo.html#' + l.id : base.href);
+    var cards = $$('.lx-card', track);
+    var go = function (i) {
+      cur = (i + N) % N;
+      var c = cards[cur], first = cards[0];
+      track.style.transform = 'translate3d(' + (-(c.offsetLeft - first.offsetLeft)) + 'px,0,0)';
+      cards.forEach(function (x, k) { x.classList.toggle('is-on', k === cur); x.classList.toggle('is-past', k < cur); x.setAttribute('aria-hidden', String(k !== cur)); });
+      count.textContent = pad(cur + 1);
+      lead.textContent = data.lines[cur].lead || '';
+      link.href = 'catalogo.html#' + data.lines[cur].id;
+      link.textContent = 'Vedi ' + data.lines[cur].short + ' nel catalogo';
     };
-    $$('.nav__menu .menu-col a').forEach(function (a) {
-      var id = (a.getAttribute('href').split('#')[1] || ''), l = data.lines.filter(function (x) { return x.id === id; })[0];
-      if (!l) return;
-      a.addEventListener('mouseenter', function () { showLine(l); });
-      a.addEventListener('focus', function () { showLine(l); });
+    track.addEventListener('click', function (e) {
+      var card = e.target.closest('.lx-card'); if (!card) return;
+      var i = cards.indexOf(card);
+      go(i === cur ? cur + 1 : i);
     });
-    // le foto si caricano la prima volta che il menu si apre, poi il cambio è immediato
-    var item = menuCard.closest('.nav__item');
-    if (item) {
-      item.addEventListener('mouseenter', function () { Object.keys(pics).forEach(function (k) { pics[k].loading = 'eager'; }); }, { once: true });
-      item.addEventListener('mouseleave', function () { showLine(null); });
+    $$('.lx-btn', lx).forEach(function (b) { b.addEventListener('click', function () { go(cur + +b.dataset.dir); }); });
+    lx.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
+    });
+    // col dito: uno scorrimento di lato cambia scheda (e non diventa un clic)
+    var sx = 0, sy = 0, swiped = false;
+    track.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; swiped = false; });
+    track.addEventListener('pointerup', function (e) {
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; go(cur + (dx < 0 ? 1 : -1)); }
+    });
+    track.addEventListener('click', function (e) { if (swiped) { e.stopImmediatePropagation(); swiped = false; } }, true);
+    addEventListener('resize', function () { track.classList.add('is-jump'); go(cur); void track.offsetWidth; track.classList.remove('is-jump'); });
+    go(0);
+  }
+
+  /* Marchi: scroll ibrido. Ogni marchio è una schermata del suo colore; tra un marchio e il successivo cambia il modo
+     in cui si passa: il parallelepipedo che gira (verso l'alto, di lato, verso il basso) si alterna a transizioni
+     piane (cerchio, carte impilate, apertura dal centro, taglio diagonale, zoom). Bastano due facce: quella del
+     marchio corrente e quella del successivo. Ogni marchio resta fermo un po' prima di cambiare. */
+  var bx = $('#marchi'), prism = $('#bx-prism');
+  var bxFaces = [], bxPos = 0, bxTarget = 0, bxFrame = 0, bxW = 0, bxH = 0;
+  var B = data.brands.length;
+  // la transizione di ogni passaggio, nell'ordine (poi si ricomincia)
+  var TURNS = ['cubeUp', 'circle', 'stack', 'cubeRight', 'doors', 'diagonal', 'cubeDown', 'zoom', 'cubeLeft'];
+  function fillFace(f, i) {
+    if (f.i === i) return; f.i = i;
+    var b = data.brands[i];
+    f.el.style.setProperty('--c', b.color || '#15120f');
+    f.el.style.setProperty('--ink', inkOn(b.color || '#15120f'));
+    f.n.textContent = pad(i + 1) + ' / ' + pad(B);
+    f.name.textContent = b.name;
+    f.what.textContent = b.what || '';
+    f.more.href = 'marchi.html#marchio-' + b.id;
+    f.more.textContent = 'Scopri ' + b.name;
+    f.img.src = b.photo || '';
+    f.logo.innerHTML = b.logo ? '<img src="' + b.logo + '" alt="">' : '<b>' + esc(b.name) + '</b>';
+  }
+  if (bx && prism && B) {
+    bx.style.setProperty('--n', B);
+    for (var k = 0; k < 2; k++) {
+      var face = el('div', 'bx-face',
+        '<div class="wrap bx-inner"><div class="bx-copy"><p class="bx-n"></p><h3 class="bx-name"></h3><p class="bx-what"></p><a class="bx-more" href="marchi.html"></a></div>' +
+        '<figure class="bx-pic"><img alt="" width="1000" height="1250" decoding="async"><span class="bx-logo"></span></figure></div><div class="bx-shade" aria-hidden="true"></div>');
+      prism.appendChild(face);
+      bxFaces.push({ el: face, i: -1, inner: $('.bx-inner', face), copy: $('.bx-copy', face), n: $('.bx-n', face), name: $('.bx-name', face), what: $('.bx-what', face), more: $('.bx-more', face), img: $('.bx-pic img', face), logo: $('.bx-logo', face), shade: $('.bx-shade', face) });
     }
+    // le foto dei marchi si caricano e si decodificano quando la sezione si avvicina
+    var warm = function () { data.brands.forEach(function (b) { if (b.photo) { var im = new Image(); im.src = b.photo; if (im.decode) im.decode().catch(function () {}); } }); };
+    if ('IntersectionObserver' in window) { var wo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { warm(); wo.disconnect(); } }, { rootMargin: '600px' }); wo.observe(bx); } else warm();
+  }
+  function measureBrands() { if (!prism) return; bxW = prism.offsetWidth; bxH = prism.offsetHeight; }
+  // azzera gli stili scritti dal fotogramma precedente: ogni transizione parte da una faccia pulita
+  function resetFace(fc) {
+    var s = fc.el.style; s.transform = ''; s.clipPath = ''; s.opacity = ''; s.zIndex = ''; s.boxShadow = ''; s.borderRadius = ''; s.visibility = '';
+    fc.copy.style.transform = ''; fc.copy.style.opacity = ''; fc.shade.style.opacity = '0';
+  }
+  function paintBrands() {
+    var i = Math.min(B - 1, Math.floor(bxPos)), f = bxPos - i;
+    if (i >= B - 1) { i = B - 1; f = 0; }
+    // la faccia che ha già il marchio corrente resta quella davanti: niente foto ricaricate al cambio
+    var cur = bxFaces[0].i === i ? bxFaces[0] : bxFaces[1].i === i ? bxFaces[1] : bxFaces[0];
+    var nxt = cur === bxFaces[0] ? bxFaces[1] : bxFaces[0];
+    fillFace(cur, i); if (i < B - 1) fillFace(nxt, i + 1);
+    resetFace(cur); resetFace(nxt);
+    prism.style.transform = '';
+    var kind = TURNS[i % TURNS.length];
+    // il 3D serve solo al parallelepipedo: nelle transizioni piane conta l'ordine delle facce (z-index)
+    prism.style.transformStyle = kind.indexOf('cube') === 0 && f > 0 ? 'preserve-3d' : 'flat';
+    var sm = function (a, b) { var k = clamp((f - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+    var dark = function (a) { return Math.min(.75, (1 - Math.cos(a * Math.PI / 2)) * .9).toFixed(3); };
+    var ns = nxt.el.style, cs = cur.el.style;
+    if (f <= 0 || i >= B - 1) {
+      ns.visibility = 'hidden';
+    } else if (kind.indexOf('cube') === 0) {
+      // il parallelepipedo: la faccia nuova sta sul lato da cui arriva, il solido gira di 90°
+      var X = kind === 'cubeUp' || kind === 'cubeDown';
+      var sign = kind === 'cubeUp' || kind === 'cubeLeft' ? 1 : -1;
+      var half = (X ? bxH : bxW) / 2, ang = f * 90 * sign;
+      var sc = reduced ? 1 : 1 - (X ? .16 : .22) * Math.sin(Math.PI * f);
+      prism.style.transform = 'translateZ(' + (-half) + 'px) scale(' + sc.toFixed(4) + ') rotate' + (X ? 'X' : 'Y') + '(' + ang.toFixed(3) + 'deg)';
+      cs.transform = 'translateZ(' + half + 'px)';
+      ns.transform = 'rotate' + (X ? 'X' : 'Y') + '(' + (-90 * sign) + 'deg) translateZ(' + half + 'px)';
+      cur.shade.style.opacity = dark(f); nxt.shade.style.opacity = dark(1 - f);
+    } else {
+      // transizioni piane: il nuovo marchio sta sopra e si rivela, il vecchio arretra e si scurisce sotto
+      ns.zIndex = 2; cs.zIndex = 1;
+      cur.shade.style.opacity = (sm(0, 1) * .55).toFixed(3);
+      var rise = 1 - sm(.35, 1);   // il testo del nuovo marchio sale con un po' di ritardo
+      nxt.copy.style.transform = 'translateY(' + (rise * 56).toFixed(1) + 'px)';
+      nxt.copy.style.opacity = (1 - rise).toFixed(3);
+      var phone = innerWidth <= 900;
+      if (kind === 'circle') {
+        // un cerchio che si apre dal centro della foto
+        var R = sm(0, 1) * Math.hypot(bxW, bxH) * 1.05;
+        ns.clipPath = 'circle(' + R.toFixed(1) + 'px at ' + (phone ? '50% 68%' : '74% 50%') + ')';
+        cs.transform = 'scale(' + (1 - .06 * sm(0, 1)).toFixed(4) + ')';
+      } else if (kind === 'stack') {
+        // il nuovo sale da sotto come una carta sopra la precedente, che arretra
+        var up = 1 - sm(0, 1);
+        ns.transform = 'translateY(' + (up * 100).toFixed(2) + '%)';
+        ns.borderRadius = (up * 40).toFixed(1) + 'px ' + (up * 40).toFixed(1) + 'px 0 0';
+        ns.boxShadow = '0 -30px 80px rgba(0,0,0,' + (.5 * up).toFixed(3) + ')';
+        cs.transform = 'scale(' + (1 - .1 * sm(0, 1)).toFixed(4) + ') translateY(' + (-4 * sm(0, 1)).toFixed(2) + '%)';
+        cs.borderRadius = (sm(0, 1) * 40).toFixed(1) + 'px';
+      } else if (kind === 'doors') {
+        // si apre dal centro verso l'alto e il basso, come due ante
+        var g = ((1 - sm(0, 1)) * 50).toFixed(2);
+        ns.clipPath = 'inset(' + g + '% 0 ' + g + '% 0)';
+        cs.transform = 'scale(' + (1 + .06 * sm(0, 1)).toFixed(4) + ')';
+      } else if (kind === 'diagonal') {
+        // un taglio obliquo che attraversa lo schermo da sinistra
+        var x = sm(0, 1) * 140;
+        ns.clipPath = 'polygon(0 0, ' + x.toFixed(2) + '% 0, ' + (x - 40).toFixed(2) + '% 100%, 0 100%)';
+        cs.transform = 'translateX(' + (8 * sm(0, 1)).toFixed(2) + '%)';
+      } else if (kind === 'zoom') {
+        // il vecchio si ingrandisce e svanisce, il nuovo arriva da dietro
+        ns.zIndex = 1; cs.zIndex = 2;
+        cs.transform = 'scale(' + (1 + .35 * sm(0, 1)).toFixed(4) + ')';
+        cs.opacity = (1 - sm(.05, .55)).toFixed(3);
+        cur.shade.style.opacity = '0';
+        ns.transform = 'scale(' + (.86 + .14 * sm(0, 1)).toFixed(4) + ')';
+        nxt.shade.style.opacity = ((1 - sm(0, 1)) * .5).toFixed(3);
+      }
+    }
+    var front = f < .5 ? cur : nxt;
+    bxFaces.forEach(function (fc) { var on = fc === front; fc.el.setAttribute('aria-hidden', String(!on)); fc.more.tabIndex = on ? 0 : -1; });
+    bx.style.setProperty('--bp', (bxPos / Math.max(1, B - 1)).toFixed(4));
+  }
+  function animateBrands() {
+    bxPos += (bxTarget - bxPos) * .12;
+    if (Math.abs(bxTarget - bxPos) < .0008) bxPos = bxTarget;
+    paintBrands();
+    bxFrame = bxPos !== bxTarget ? requestAnimationFrame(animateBrands) : 0;
+  }
+  function updateBrands() {
+    if (!bx || !bxFaces.length) return;
+    var r = bx.getBoundingClientRect();
+    var raw = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1) * (B - 1);
+    var i = Math.min(B - 2, Math.floor(raw)), f = raw - i;
+    var t = clamp((f - .25) / .6, 0, 1); t = t * t * (3 - 2 * t);   // fermo, poi gira, poi fermo
+    bxTarget = raw >= B - 1 ? B - 1 : i + t;
+    if (reduced) { bxPos = Math.round(bxTarget); paintBrands(); return; }
+    // un salto lungo (un'ancora, il tasto Fine) arriva subito, senza far girare tutte le facce
+    if (Math.abs(bxTarget - bxPos) > 1.5) { bxPos = bxTarget; paintBrands(); return; }
+    if (!bxFrame) bxFrame = requestAnimationFrame(animateBrands);
+  }
+  if (prism) { measureBrands(); addEventListener('resize', function () { measureBrands(); paintBrands(); }); paintBrands(); }
+
+  /* Azienda: la foto si allarga appena entra, il testo sale */
+  var az = $('#azienda');
+  function updateAz() {
+    if (!az || reduced) return;
+    var r = az.getBoundingClientRect();
+    az.style.setProperty('--ap', clamp(1 - r.top / innerHeight, 0, 1).toFixed(3));
   }
 
   /* Un solo ciclo per gli effetti legati allo scroll */
   var queued = false;
-  function frame() { queued = false; updateHero(); updateLines(); }
+  function frame() { queued = false; updateHero(); updateBrands(); updateAz(); }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', function () { layoutLines(); queue(); });
-  addEventListener('load', function () { layoutLines(); queue(); });
-  layoutLines(); frame();
-  if (document.fonts) document.fonts.ready.then(function () { layoutLines(); queue(); });
+  addEventListener('resize', queue);
+  frame();
 
   /* Preventivo: le linee come scelte; dal catalogo (index.html?linea=carta#preventivo) arriva già selezionata */
   var chips = $('#form-chips'), form = $('#request-form');
@@ -250,82 +288,24 @@
     showPanel('email');
   }
 
-  /* Il ventaglio in home: cinque carte che avanzano ogni secondo e mostrano, una dopo l'altra, tutte le foto
-     delle famiglie del catalogo. Si ferma col mouse sopra o col focus; fermo per chi riduce il movimento. */
-  var fan = $('.catalog-cta__deck');
-  if (fan && data.lines.length) {
-    var pics = [];
-    data.lines.forEach(function (l) { l.families.forEach(function (f) { if (f.image) pics.push(f.image); }); });
-    var STATES = ['is-out', 'is-left', 'is-center', 'is-right', 'is-next'];
-    var next = 0, cards = [];
-    fan.innerHTML = '';
-    STATES.forEach(function (st, i) {
-      var c = el('span', 'catalog-cta__card ' + st);
-      var img = new Image(); img.alt = ''; img.width = 1000; img.height = 1250; img.decoding = 'async';
-      img.src = pics[(i + pics.length - 1) % pics.length];
-      c.appendChild(img); fan.appendChild(c); cards.push({ el: c, s: i });
-    });
-    next = 4;
-    var preload = function (n) { var im = new Image(); im.src = pics[n % pics.length]; };
-    preload(next + 1);
-    var paused = false, timer = 0;
-    var step = function () {
-      if (paused || document.hidden) return;
-      cards.forEach(function (c) {
-        if (c.s === 0) {
-          // la carta uscita a sinistra torna in fondo al mazzo, senza animazione, con la foto successiva
-          c.s = 4; c.el.classList.add('is-jump');
-          next = (next + 1) % pics.length;
-          c.el.firstChild.src = pics[next];
-          c.el.className = 'catalog-cta__card is-jump ' + STATES[4];
-          void c.el.offsetWidth; c.el.classList.remove('is-jump');
-          preload(next + 1);
-        } else {
-          c.s -= 1;
-          c.el.className = 'catalog-cta__card ' + STATES[c.s];
-        }
-      });
+  /* Menu aperto su pc: la sfumatura rossa del pannello segue il cursore, morbida, e si ferma quando lo raggiunge */
+  var menuGlow = $('#em-menu');
+  if (menuGlow && matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
+    var mgx = innerWidth * .7, mgy = innerHeight * .4, mtx = mgx, mty = mgy, mgFrame = 0;
+    var mgStep = function () {
+      mgx += (mtx - mgx) * .1; mgy += (mty - mgy) * .1;
+      menuGlow.style.setProperty('--mx', mgx.toFixed(1) + 'px'); menuGlow.style.setProperty('--my', mgy.toFixed(1) + 'px');
+      mgFrame = Math.abs(mtx - mgx) + Math.abs(mty - mgy) > .5 ? requestAnimationFrame(mgStep) : 0;
     };
-    if (!reduced) timer = setInterval(step, 1000);
-    fan.addEventListener('mouseenter', function () { paused = true; });
-    fan.addEventListener('mouseleave', function () { paused = false; });
-    fan.addEventListener('focus', function () { paused = true; });
-    fan.addEventListener('blur', function () { paused = false; });
+    menuGlow.addEventListener('pointermove', function (e) {
+      mtx = e.clientX; mty = e.clientY;
+      if (!mgFrame) mgFrame = requestAnimationFrame(mgStep);
+    }, { passive: true });
   }
 
-  /* Menu burger: si apre a tutto schermo; al passaggio o al tocco di una voce cambia la frase a lato */
+  /* Menu: si apre a tutto schermo con le voci grandi; Esc o un clic su una voce lo chiude */
   var burger = $('.em-burger'), emMenu = $('#em-menu');
   if (burger && emMenu) {
-    var desc = $('.em-menu__desc', emMenu), base = desc.textContent, swapT = 0;
-    // le foto in alto a destra: una per voce, cambia con la voce indicata
-    var MENU_PICS = { 'index.html': 'assets/00_hero.webp', 'catalogo.html': 'assets/famiglie/detergenza-4.webp', 'marchi.html': 'assets/famiglie/carta-1.webp', 'index.html#azienda': 'assets/07_magazzino.webp' }; // Preventivo resta senza foto
-    var picsBox = el('div', 'em-menu__pics'), picFor = {};
-    picsBox.setAttribute('aria-hidden', 'true');
-    $$('.em-link', emMenu).forEach(function (a) {
-      var src = MENU_PICS[a.getAttribute('href')]; if (!src) return;
-      var im = new Image(); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = src;
-      picsBox.appendChild(im); picFor[a.getAttribute('href')] = im;
-    });
-    $('.em-menu__side', emMenu).insertBefore(picsBox, desc);
-    // su pc, sotto le voci: il logo e i due modi di chiedere un preventivo (il bottone in alto si nasconde a menu aperto)
-    var navLinks = $('.em-menu__links', emMenu), menuMain = el('div', 'em-menu__main');
-    navLinks.parentNode.insertBefore(menuMain, navLinks); menuMain.appendChild(navLinks);
-    var menuFoot = el('div', 'em-menu__foot',
-      '<div class="em-menu__brand"><img src="assets/mark.svg" alt="" width="44" height="45"><span>Ernesto Musca</span></div>' +
-      '<div class="em-menu__ctas">' +
-        '<a class="btn btn--primary" href="index.html#preventivo">Richiedi un preventivo</a>' +
-        '<a class="btn btn-wa" href="https://wa.me/393246029841?text=Buongiorno%20Filippo%2C%20vorrei%20un%20preventivo%20per%20" target="_blank" rel="noopener">Preventivo su WhatsApp</a>' +
-      '</div>');
-    menuMain.appendChild(menuFoot);
-    menuFoot.addEventListener('click', function (e) { if (e.target.closest('a') && burger.getAttribute('aria-expanded') === 'true') burger.click(); });
-    var curLink = $('.em-link[aria-current]', emMenu) || $('.em-link', emMenu);
-    var showPic = function (a) { var on = picFor[a.getAttribute('href')]; picsBox.classList.toggle('is-empty', !on); $$('img', picsBox).forEach(function (im) { im.classList.toggle('is-on', im === on); }); };
-    showPic(curLink);
-    var setDesc = function (t) {
-      if (desc.textContent === t) return;
-      clearTimeout(swapT); desc.classList.add('is-swapping');
-      swapT = setTimeout(function () { desc.textContent = t; desc.classList.remove('is-swapping'); }, reduced ? 0 : 180);
-    };
     var openMenu = function (open) {
       burger.setAttribute('aria-expanded', String(open));
       burger.setAttribute('aria-label', open ? 'Chiudi il menu' : 'Apri il menu');
@@ -333,24 +313,32 @@
       root.classList.toggle('em-menu-open', open);
       if (open) {
         emMenu.hidden = false;
-        void emMenu.offsetWidth; // il menu appare prima di animarsi, senza dipendere dal prossimo fotogramma
+        void emMenu.offsetWidth;
         emMenu.classList.add('is-open');
         setTimeout(function () { var f = $('.em-link', emMenu); if (f) f.focus({ preventScroll: true }); }, reduced ? 0 : 350);
       } else {
         emMenu.classList.remove('is-open');
-        setTimeout(function () { if (!emMenu.classList.contains('is-open')) emMenu.hidden = true; }, reduced ? 0 : 700);
+        setTimeout(function () { if (!emMenu.classList.contains('is-open')) emMenu.hidden = true; }, reduced ? 0 : 600);
       }
     };
     burger.addEventListener('click', function () { openMenu(burger.getAttribute('aria-expanded') !== 'true'); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { openMenu(false); burger.focus(); } });
-    $$('.em-link', emMenu).forEach(function (a) {
-      var show = function () { $$('.em-link', emMenu).forEach(function (x) { x.classList.toggle('is-on', x === a); }); setDesc(a.dataset.desc); showPic(a); };
-      a.addEventListener('mouseenter', show);
-      a.addEventListener('focus', show);
-      a.addEventListener('touchstart', show, { passive: true });
-      a.addEventListener('click', function () { openMenu(false); });
-    });
-    $('.em-menu__links', emMenu).addEventListener('mouseleave', function () { $$('.em-link', emMenu).forEach(function (x) { x.classList.remove('is-on'); }); setDesc(base); showPic(curLink); });
+    $$('a', emMenu).forEach(function (a) { a.addEventListener('click', function () { openMenu(false); }); });
+  }
+
+  /* Telefono: la barra "Richiedi un preventivo" si toglie quando il modulo o il footer sono sullo schermo */
+  var barOff = $$('#preventivo, .site-footer');
+  if (barOff.length && 'IntersectionObserver' in window) {
+    var onScreen = [];
+    var bo = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var k = onScreen.indexOf(e.target);
+        if (e.isIntersecting && k < 0) onScreen.push(e.target);
+        if (!e.isIntersecting && k >= 0) onScreen.splice(k, 1);
+      });
+      root.classList.toggle('em-bar-off', onScreen.length > 0);
+    }, { threshold: .05 });
+    barOff.forEach(function (n) { bo.observe(n); });
   }
 
   /* Pagine legali: nell'indice resta segnata la sezione che si sta leggendo */

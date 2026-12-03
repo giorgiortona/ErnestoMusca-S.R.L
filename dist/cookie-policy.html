@@ -21,8 +21,7 @@
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
 <link rel="stylesheet" href="assets/dimana-chip.css">
-<link rel="stylesheet" href="site.css?v=76">
-<script>(function(){try{var d=document.documentElement,n=performance.getEntriesByType('navigation')[0],r=document.referrer,s=false;try{s=!!r&&new URL(r).origin===location.origin}catch(e){}if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(/[?&]intro\b/.test(location.search)||(n&&n.type==='reload')||!s))d.classList.add('em-intro')}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css?v=85">
 <script src="assets/backgrounds/backgrounds.js"></script>
 </head>
 <body>
@@ -38,14 +37,14 @@
 <div class="em-menu" id="em-menu" hidden>
   <div class="wrap em-menu__inner">
     <nav class="em-menu__links" aria-label="Menu">
-      <a class="em-link" href="index.html" data-desc="Il punto di partenza: chi siamo, cosa forniamo, come richiedere un preventivo."><span class="em-link__roll"><span class="em-link__a">Home</span><span class="em-link__b" aria-hidden="true">Home</span></span></a>
-      <a class="em-link" href="catalogo.html" data-desc="301 prodotti in sei linee, dalla detergenza agli imballaggi, famiglia per famiglia."><span class="em-link__roll"><span class="em-link__a">Catalogo</span><span class="em-link__b" aria-hidden="true">Catalogo</span></span></a>
-      <a class="em-link" href="marchi.html" data-desc="I dieci produttori che distribuiamo, con le linee in cui li trovi."><span class="em-link__roll"><span class="em-link__a">Marchi</span><span class="em-link__b" aria-hidden="true">Marchi</span></span></a>
-      <a class="em-link" href="index.html#azienda" data-desc="Un fornitore di Galatone al servizio di bar, ristoranti e hotel."><span class="em-link__roll"><span class="em-link__a">Azienda</span><span class="em-link__b" aria-hidden="true">Azienda</span></span></a>
-      <a class="em-link" href="index.html#preventivo" data-desc="Scrivici cosa ti serve: rispondiamo con disponibilità, formati e prezzi."><span class="em-link__roll"><span class="em-link__a">Preventivo</span><span class="em-link__b" aria-hidden="true">Preventivo</span></span></a>
+      <a class="em-link" href="index.html">Home</a>
+      <a class="em-link" href="catalogo.html">Catalogo</a>
+      <a class="em-link" href="marchi.html">Marchi</a>
+      <a class="em-link" href="index.html#azienda">Azienda</a>
+      <a class="em-link" href="index.html#preventivo">Preventivo</a>
     </nav>
     <aside class="em-menu__side">
-      <p class="em-menu__desc" aria-live="polite">301 prodotti in sei linee, dalla detergenza agli imballaggi, famiglia per famiglia.</p>
+      <a class="btn btn--primary" href="index.html#preventivo">Richiedi un preventivo</a>
       <div class="em-menu__contacts">
         <a href="tel:+393246029841">324 602 9841</a>
         <a href="mailto:info@ernestomusca.com">info@ernestomusca.com</a>
@@ -128,11 +127,8 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-top">
-      <p class="footer-claim">Tutto il necessario,<br><em>sempre con te.</em></p>
-      <div class="footer-cols">
-        <div><h3>Esplora</h3><a href="index.html#linee">Le sei linee</a><a href="catalogo.html">Catalogo</a><a href="marchi.html">Marchi partner</a><a href="index.html#azienda">Azienda</a></div>
-        <div><h3>Contatti</h3><a href="tel:+393246029841">324 602 9841</a><a href="mailto:info@ernestomusca.com">info@ernestomusca.com</a><a href="index.html#preventivo">Richiedi un preventivo</a><span>Galatone (LE)</span></div>
-      </div>
+      <nav class="footer-nav" aria-label="Pagine"><a href="catalogo.html">Catalogo</a><a href="marchi.html">Marchi</a><a href="index.html#azienda">Azienda</a><a href="index.html#preventivo">Preventivo</a></nav>
+      <div class="footer-contacts"><a href="tel:+393246029841">324 602 9841</a><a href="mailto:info@ernestomusca.com">info@ernestomusca.com</a><span>Galatone (LE)</span></div>
     </div>
     <a class="footer-word" href="#top" aria-label="Ernesto Musca, torna in cima"><img src="assets/mark.svg" alt="" width="120" height="124"><span>Ernesto Musca</span></a>
     <div class="footer-bottom"><span>© 2026 Ernesto Musca S.r.l. · I marchi citati appartengono ai rispettivi titolari.</span>
@@ -154,8 +150,8 @@
   </div>
 </footer>
 
-<script src="data.js?v=76" defer></script>
-<script src="site.js?v=76" defer></script>
+<script src="data.js?v=83" defer></script>
+<script src="site.js?v=86" defer></script>
 <script src="assets/dimana-chip.js" defer></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
