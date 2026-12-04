@@ -7,6 +7,6 @@ assets/02_carta.webp       tovaglioli su lino
 assets/06_imballaggi.webp  scatola, busta kraft e film
 
 Foto delle famiglie da Unsplash (stessa licenza):
-assets/famiglie/carta-2.webp  Asciugamani e salviette  https://images.unsplash.com/photo-1768221213976-26b24b7e4fa6
+assets/famiglie/carta-2.webp  Asciugamani e salviette  https://images.unsplash.com/photo-1766727923658-ae4d4d837239
 assets/famiglie/carta-3.webp  Tovaglioli               https://images.unsplash.com/photo-1761095596849-608b6a337c36
 assets/famiglie/food-6.webp   Gelato e crêpes          https://images.unsplash.com/photo-1534706936160-d5ee67737249
